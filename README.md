@@ -2,15 +2,106 @@
 
 یک رلهٔ **متن‌باز (MIT)**، مستقل و دو-سروری به زبان **Go خالص (بدون هیچ وابستگی خارجی)** برای پروتکل **VLESS / XHTTP** (بر پایهٔ `Xray-core`).
 
-در این معماری مسیر **آپلود** و **دانلود** از هم تفکیک می‌شوند:
-- **گرهٔ آپلود (`upload` — سرور ایران):** ترافیک آپلود (`POST`) را با TLS معتبر می‌گیرد و از طریق اتصال **HTTP/2 + mTLS (ECDSA P-256)** روی Backhaul به گرهٔ خروجی می‌فرستد. (نیازی به Xray ندارد.)
-- **گرهٔ خروجی (`exit` — سرور خارج):** درخواست‌ها را تحویل هستهٔ محلی `Xray-core` (یا اینباند XHTTP پنل‌هایی مثل `3x-ui` / `NX`) می‌دهد و بدنهٔ پاسخ (**دانلود / `GET`**) مستقیماً از گرهٔ خارج (یا لبهٔ آن) به کلاینت برمی‌گردد.
+> 🌐 **[راهنمای جامع گرافیکی + سازندهٔ خودکار دستورات نصب (GitHub Pages)](https://xemadx.github.io/split-tunnel/)**  
+> اگر دنبال آموزش تصویری، دیاگرام تعاملی و تولید خودکار دستورات برای سرورهای اوبونتو هستی، مستقیماً سایت بالا را باز کن!
 
 ---
 
-## معماری کد و ماژول‌ها
+## چطور کار می‌کند؟ (دیاگرام جریان ترافیک)
 
-کل پروژه فقط با کتابخانهٔ استاندارد Go نوشته شده است:
+در تانل‌های معمولی، هم آپلود و هم دانلود حجیم از سرور ایران عبور می‌کند. **Split Tunnel** با تفکیک مسیرها، فقط آپلود را از ایران می‌فرستد و دانلود را مستقیماً از سرور خارج برمی‌گرداند:
+
+```mermaid
+flowchart LR
+    C["📱 کلاینت<br/>(Xray / v2rayN)"]
+    U["🇮🇷 سرور ایران (upload)<br/>up.example.org:443<br/>فقط split-tunnel"]
+    E["🌍 سرور خارج (exit)<br/>Backhaul mTLS :9443<br/>ECDSA P-256 + HTTP/2"]
+    X["⚙️ Xray-core / پنل 3x-ui<br/>127.0.0.1:19081<br/>+ Blackhole رنج خصوصی"]
+    D["⬇️ دانلود عمومی (exit)<br/>down.example.org:443"]
+
+    C -- "۱. آپلود (POST + TLS)" --> U
+    U -- "۲. Backhaul (HTTP/2 mTLS)" --> E
+    E -- "۳. تحویل به هسته محلی" --> X
+    X -- "۴. پاسخ دانلود (GET)" --> D
+    D -- "۵. بازگشت مستقیم به کلاینت (بدون عبور از ایران)" --> C
+```
+
+### خط لولهٔ پردازش داخل `split-tunnel`
+
+```mermaid
+flowchart TD
+    A["اتصال TCP ورودی"] --> B["frontListener: فیلتر CIDR پیش از هندشیک TLS"]
+    B --> C["cappedListener: اعمال سقف MaxStreams"]
+    C --> D["liveLimits: جفت‌سازی Upload/Download (مهلت ۲۰s) و LiveAddressPolicy"]
+    D --> E["forwardHandler: استخر بافر 32KiB + هدر X-CP-Tunnel-Client-IP"]
+    E --> F["poolTransport: چرخش اتصال (BackhaulMaxAgeSeconds) + HEAD Prewarm"]
+```
+
+---
+
+## آیا به اسکریپت Bash (`install.sh`) نیاز است؟
+
+برای اینکه روی سرورهای اوبونتو درگیر ساخت کاربر سیستم، تنظیم `systemd`، دانلود `Xray-core` و بررسی `SHA256` نشوید، فایل [install.sh](install.sh) خودش همان **نصاب آسان و خودکار** است. البته می‌توانید از **[سازندهٔ دستورات در سایت GitHub Pages](https://xemadx.github.io/split-tunnel/#builder)** استفاده کنید تا همهٔ دستورات را آماده و کپی‌پست‌شدنی تحویل بگیرید.
+
+---
+
+## نصب سریع روی سرورهای اوبونتو (۴ قدم ساده)
+
+> پیش‌نیاز: روی دامنهٔ ایران و خارج با `certbot` گواهی SSL گرفته باشید.
+
+### ۱. ساخت تنظیمات جفت سرور (یک‌بار روی سرور خارج)
+```bash
+curl -fL -o install.sh https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh
+bash install.sh init \
+  --upload up.example.org:443 \
+  --download down.example.org:443 \
+  --download-name down.example.org \
+  --backhaul down.example.org:9443 \
+  --out cp-deployment
+```
+
+### ۲. نصب روی سرور خارج (`exit`)
+```bash
+sudo bash install.sh install ./cp-deployment/exit \
+  /etc/letsencrypt/live/down.example.org/fullchain.pem \
+  /etc/letsencrypt/live/down.example.org/privkey.pem
+
+# دریافت لینک اتصال اولین کاربر:
+sudo split-tunnel user link first-user
+```
+
+### ۳. انتقال پوشهٔ `upload` و نصب روی سرور ایران (`upload`)
+پوشهٔ `cp-deployment/upload` را به سرور ایران منتقل کنید و اجرا کنید:
+```bash
+curl -fL -o install.sh https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh
+sudo bash install.sh install ./upload \
+  /etc/letsencrypt/live/up.example.org/fullchain.pem \
+  /etc/letsencrypt/live/up.example.org/privkey.pem
+```
+
+### ۴. داشبورد وب فارسی
+از کامپیوتر خودتان به گره مورد نظر SSH بزنید و آدرس `http://127.0.0.1:19080` را باز کنید:
+```bash
+ssh -N -L 19080:127.0.0.1:19080 root@YOUR_SERVER_IP
+```
+
+---
+
+## اتصال به پنل‌ها (`3x-ui` / `NX` / ...)
+روی سرور خارج یک اینباند محلی `VLESS + XHTTP` (بدون TLS، روی `127.0.0.1:19101` با مسیر `/connect/shop`) بسازید و ثبت کنید:
+```bash
+# سرور خارج
+sudo split-tunnel panel add /connect/shop 127.0.0.1:19101
+sudo systemctl restart split-tunnel
+
+# سرور ایران
+sudo split-tunnel panel add /connect/shop -
+sudo systemctl restart split-tunnel
+```
+
+---
+
+## ساختار ماژول‌های سورس‌کد (Go خالص)
 
 | فایل | وظیفه |
 |---|---|
@@ -31,54 +122,9 @@
 
 ---
 
-## شروع سریع
-
-### ۱. ساخت تنظیمات جفت سرور
-روی یک سیستم یا یکی از سرورها:
-```bash
-./split-tunnel init \
-  --upload up.example.org:443 \
-  --download down.example.org:443 \
-  --download-name down.example.org \
-  --backhaul link.example.org:9443 \
-  --out cp-deployment
-```
-پوشهٔ `cp-deployment/upload` را به سرور ایران و `cp-deployment/exit` را به سرور خارج منتقل کنید.
-
-### ۲. نصب روی سرورهای لینوکسی (systemd)
-پس از گرفتن گواهی TLS دامنهٔ هر گره (مثلاً با Certbot):
-```bash
-curl -fL -o install.sh https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh
-
-# روی سرور خارج
-sudo bash install.sh install ./exit /etc/letsencrypt/live/down.example.org/fullchain.pem /etc/letsencrypt/live/down.example.org/privkey.pem
-
-# روی سرور ایران
-sudo bash install.sh install ./upload /etc/letsencrypt/live/up.example.org/fullchain.pem /etc/letsencrypt/live/up.example.org/privkey.pem
-```
-
-### ۳. اتصال به پنل (`3x-ui` / `NX` / ...)
-روی سرور خارج یک اینباند محلی `VLESS + XHTTP` (بدون TLS، روی `127.0.0.1:19101` با مسیر `/connect/shop`) بسازید و ثبت کنید:
-```bash
-# سرور خارج
-sudo split-tunnel panel add /connect/shop 127.0.0.1:19101
-sudo systemctl restart split-tunnel
-
-# سرور ایران
-sudo split-tunnel panel add /connect/shop -
-sudo systemctl restart split-tunnel
-```
-
-### ۴. داشبورد فارسی
-از کامپیوتر خودتان تونل SSH بزنید و آدرس `http://127.0.0.1:19080` را باز کنید:
-```bash
-ssh -N -L 19080:127.0.0.1:19080 user@your-server
-```
-
----
-
-## بیلد و تست (GitHub Actions)
-در هر Push روی `main`، ورک‌فلو [ci-release.yml](.github/workflows/ci-release.yml) دستورات `go vet ./...` و `go test -v -race ./...` را اجرا کرده و باینری‌های `linux/amd64`، `linux/arm64` و `windows/amd64` را می‌سازد. برای انتشار خودکار در Releases کافی است یک تگ `v*` (مثلاً `v1.0.0`) بزنید.
+## باینری‌های آماده و بیلد خودکار (GitHub Actions)
+باینری‌های کامپایل‌شده برای **اوبونتو/لینوکس (`amd64`, `arm64`, `386`)** و **ویندوز (`amd64`)** در صفحهٔ [Releases](https://github.com/xemadx/split-tunnel/releases) موجودند.  
+در هر Push روی `main`، ورک‌فلو [ci-release.yml](.github/workflows/ci-release.yml) دستورات `go vet ./...` و `go test -v -race ./...` را اجرا و باینری‌ها را بیلد می‌کند.
 
 ## مجوز
 منتشرشده تحت مجوز **MIT** — تمام سورس‌کد به‌صورت آزاد قابل بررسی، تغییر و توسعه است.
