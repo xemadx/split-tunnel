@@ -1,130 +1,138 @@
-# Split Tunnel (Open-Source VLESS/XHTTP Split Relay)
+# Split Tunnel — تانل تک‌خطی و اوپن‌سورس VLESS / XHTTP
 
-یک رلهٔ **متن‌باز (MIT)**، مستقل و دو-سروری به زبان **Go خالص (بدون هیچ وابستگی خارجی)** برای پروتکل **VLESS / XHTTP** (بر پایهٔ `Xray-core`).
-
-> 🌐 **[راهنمای جامع گرافیکی + سازندهٔ خودکار دستورات نصب (GitHub Pages)](https://xemadx.github.io/split-tunnel/)**  
-> اگر دنبال آموزش تصویری، دیاگرام تعاملی و تولید خودکار دستورات برای سرورهای اوبونتو هستی، مستقیماً سایت بالا را باز کن!
+> 🌐 **[سایت گرافیکی آموزش خیلی ساده (ELI5) + سازندهٔ دستورات نصب](https://xemadx.github.io/split-tunnel/)**
 
 ---
 
-## چطور کار می‌کند؟ (دیاگرام جریان ترافیک)
+## به زبان خیلی ساده (ELI5): این تانل چیکار می‌کنه؟
 
-در تانل‌های معمولی، هم آپلود و هم دانلود حجیم از سرور ایران عبور می‌کند. **Split Tunnel** با تفکیک مسیرها، فقط آپلود را از ایران می‌فرستد و دانلود را مستقیماً از سرور خارج برمی‌گرداند:
+در تانل‌های عادی، هم درخواست‌های تو (**آپلود**) و هم فایل‌ها و فیلم‌هایی که دانلود می‌کنی (**دانلود**) از سرور ایران عبور می‌کنند؛ بنابراین ترافیک سرور ایران زود تمام می‌شود و سرعت می‌افتد.
+
+در **Split Tunnel** کار بین دو سرور تقسیم می‌شود:
+- **سرور ایران (`upload`)**: فقط درخواست‌های کوچک تو (**آپلود**) را می‌گیرد و از یک تونل امن رمزنگاری‌شده (`mTLS`) می‌فرستد به سرور خارج. *(نیازی به نصب Xray ندارد.)*
+- **سرور خارج (`exit`)**: ترافیک **دانلود** را **مستقیماً** از خود سرور خارج (یا CDN) می‌فرستد به گوشی/کامپیوتر تو — بدون اینکه حجم دانلود از سرور ایران رد شود!
 
 ```mermaid
 flowchart LR
-    C["📱 کلاینت<br/>(Xray / v2rayN)"]
-    U["🇮🇷 سرور ایران (upload)<br/>up.example.org:443<br/>فقط split-tunnel"]
-    E["🌍 سرور خارج (exit)<br/>Backhaul mTLS :9443<br/>ECDSA P-256 + HTTP/2"]
-    X["⚙️ Xray-core / پنل 3x-ui<br/>127.0.0.1:19081<br/>+ Blackhole رنج خصوصی"]
-    D["⬇️ دانلود عمومی (exit)<br/>down.example.org:443"]
+    C["📱 گوشی / کامپیوتر کاربر"]
+    U["🇮🇷 سرور ایران (upload)<br/>فقط split-tunnel<br/>پورت 443"]
+    E["🌍 سرور خارج (exit)<br/>Backhaul mTLS (پورت 9443)<br/>+ Xray-core یا پنل 3x-ui"]
+    D["⬇️ دانلود مستقیم<br/>پورت 443 سرور خارج"]
 
-    C -- "۱. آپلود (POST + TLS)" --> U
-    U -- "۲. Backhaul (HTTP/2 mTLS)" --> E
-    E -- "۳. تحویل به هسته محلی" --> X
-    X -- "۴. پاسخ دانلود (GET)" --> D
-    D -- "۵. بازگشت مستقیم به کلاینت (بدون عبور از ایران)" --> C
-```
-
-### خط لولهٔ پردازش داخل `split-tunnel`
-
-```mermaid
-flowchart TD
-    A["اتصال TCP ورودی"] --> B["frontListener: فیلتر CIDR پیش از هندشیک TLS"]
-    B --> C["cappedListener: اعمال سقف MaxStreams"]
-    C --> D["liveLimits: جفت‌سازی Upload/Download (مهلت ۲۰s) و LiveAddressPolicy"]
-    D --> E["forwardHandler: استخر بافر 32KiB + هدر X-CP-Tunnel-Client-IP"]
-    E --> F["poolTransport: چرخش اتصال (BackhaulMaxAgeSeconds) + HEAD Prewarm"]
+    C -- "۱. فقط آپلود" --> U
+    U -- "۲. تونل امن mTLS" --> E
+    E --> D
+    D -- "۳. دانلود مستقیم به کاربر (بدون عبور از ایران)" --> C
 ```
 
 ---
 
-## آیا به اسکریپت Bash (`install.sh`) نیاز است؟
+## نصب فوق‌ساده (فقط یک دستور روی هر سرور اوبونتو!)
 
-برای اینکه روی سرورهای اوبونتو درگیر ساخت کاربر سیستم، تنظیم `systemd`، دانلود `Xray-core` و بررسی `SHA256` نشوید، فایل [install.sh](install.sh) خودش همان **نصاب آسان و خودکار** است. البته می‌توانید از **[سازندهٔ دستورات در سایت GitHub Pages](https://xemadx.github.io/split-tunnel/#builder)** استفاده کنید تا همهٔ دستورات را آماده و کپی‌پست‌شدنی تحویل بگیرید.
+**پیش‌نیاز قبل از اجرا:** دو ساب‌دامین بسازید و پروکسی کلودفلر را **خاموش (DNS Only)** بگذارید:
+- یک دامنه روی IP سرور ایران (مثلاً `up.domain.com`)
+- یک دامنه روی IP سرور خارج (مثلاً `down.domain.com`)
+
+### قدم ۱ — فقط روی سرور خارج (Ubuntu) این ۱ خط را بزن:
+```bash
+curl -fsSL https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh -o install.sh && sudo bash install.sh
+```
+در منوی نصب:
+1. عدد **`1`** (Foreign Server) را بزن.
+2. دامنهٔ ایران (`up.domain.com:443`) و دامنهٔ خارج (`down.domain.com:443`) را وارد کن.
+3. برای پورت Backhaul فقط **Enter** بزن (پیش‌فرض `9443`).
+4. اگر هنوز SSL نگرفته‌ای، عدد **`1`** را بزن تا خودش با Certbot گواهی بگیرد (پورت `80` آزاد باشد).
+5. در پایان، لینک اتصال اولین کاربر (`vless://...`) را بهت می‌دهد!
+6. در فایروال سرور خارج پورت‌های **`443/tcp`** و **`9443/tcp`** را باز کن.
+
+### قدم ۲ — کپی کردن پوشهٔ `upload` از سرور خارج به سرور ایران:
+همان‌جا روی سرور خارج این ۱ دستور را بزن (IP سرور ایران را جایگزین کن):
+```bash
+scp -r cp-deployment/upload root@YOUR_IRAN_IP:/root/upload
+```
+
+### قدم ۳ — فقط روی سرور ایران (Ubuntu) همین ۱ خط را بزن:
+```bash
+curl -fsSL https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh -o install.sh && sudo bash install.sh
+```
+در منوی نصب:
+1. عدد **`2`** (Iran Server) را بزن.
+2. مسیر پوشهٔ `upload` را خودش پیدا می‌کند (`/root/upload`) — فقط **Enter** بزن!
+3. عدد **`1`** را بزن تا خودش گواهی SSL دامنهٔ ایران را بگیرد و رله را استارت کند.
+4. در فایروال سرور ایران پورت **`443/tcp`** را باز کن.
 
 ---
 
-## نصب سریع روی سرورهای اوبونتو (۴ قدم ساده)
+## منوی مدیریتی بعد از نصب (`sudo split-tunnel`)
 
-> پیش‌نیاز: روی دامنهٔ ایران و خارج با `certbot` گواهی SSL گرفته باشید.
+روی هر کدام از سرورها دستور `sudo split-tunnel` را بزنی این منو باز می‌شود:
 
-### ۱. ساخت تنظیمات جفت سرور (یک‌بار روی سرور خارج)
-```bash
-curl -fL -o install.sh https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh
-bash install.sh init \
-  --upload up.example.org:443 \
-  --download down.example.org:443 \
-  --download-name down.example.org \
-  --backhaul down.example.org:9443 \
-  --out cp-deployment
+```text
+SPLIT  /  TUNNEL    1.0.0-oss
+
+  -- SETUP ---------------------------------
+  [1]  Create node pair        (ساخت دستی جفت تنظیمات)
+  [8]  Connect a panel inbound (وصل کردن پنل 3x-ui / NX)
+
+  -- USERS ---------------------------------
+  [3]  List users              [4]  Get user link
+  [5]  Add user                [6]  Remove user
+
+  -- STATUS --------------------------------
+  [2]  Node status             [7]  Host capacity
+  [0]  Exit
 ```
 
-### ۲. نصب روی سرور خارج (`exit`)
-```bash
-sudo bash install.sh install ./cp-deployment/exit \
-  /etc/letsencrypt/live/down.example.org/fullchain.pem \
-  /etc/letsencrypt/live/down.example.org/privkey.pem
-
-# دریافت لینک اتصال اولین کاربر:
-sudo split-tunnel user link first-user
-```
-
-### ۳. انتقال پوشهٔ `upload` و نصب روی سرور ایران (`upload`)
-پوشهٔ `cp-deployment/upload` را به سرور ایران منتقل کنید و اجرا کنید:
-```bash
-curl -fL -o install.sh https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh
-sudo bash install.sh install ./upload \
-  /etc/letsencrypt/live/up.example.org/fullchain.pem \
-  /etc/letsencrypt/live/up.example.org/privkey.pem
-```
-
-### ۴. داشبورد وب فارسی
-از کامپیوتر خودتان به گره مورد نظر SSH بزنید و آدرس `http://127.0.0.1:19080` را باز کنید:
-```bash
-ssh -N -L 19080:127.0.0.1:19080 root@YOUR_SERVER_IP
-```
+> **نکته:** اگر کاربر جدید اضافه یا حذف کردی (`[5]` یا `[6]`)، یک بار بزن: `sudo systemctl restart split-tunnel-core`
 
 ---
 
-## اتصال به پنل‌ها (`3x-ui` / `NX` / ...)
-روی سرور خارج یک اینباند محلی `VLESS + XHTTP` (بدون TLS، روی `127.0.0.1:19101` با مسیر `/connect/shop`) بسازید و ثبت کنید:
+## اتصال به پنل (`3x-ui` / `NX` / ...)
+
+1. روی سرور خارج داخل پنل یک اینباند **VLESS** با شبکهٔ **XHTTP**، آدرس Listen برابر `127.0.0.1`، پورت مثلاً `19101`، مسیر `/connect/shop`، حالت `auto` و **TLS خاموش** بساز.
+2. دستورات زیر را روی هر سرور بزن:
 ```bash
-# سرور خارج
+# فقط روی سرور خارج:
 sudo split-tunnel panel add /connect/shop 127.0.0.1:19101
 sudo systemctl restart split-tunnel
 
-# سرور ایران
+# فقط روی سرور ایران:
 sudo split-tunnel panel add /connect/shop -
 sudo systemctl restart split-tunnel
+```
+3. برای ساخت لینک کاربران پنل، از کامپیوتر خودت تونل SSH بزن و `http://127.0.0.1:19080` را باز کن:
+```bash
+ssh -N -L 19080:127.0.0.1:19080 root@YOUR_EXIT_IP
 ```
 
 ---
 
-## ساختار ماژول‌های سورس‌کد (Go خالص)
+## دستورات مفید روزمره
+
+```bash
+sudo split-tunnel status                               # وضعیت JSON گره
+journalctl -u split-tunnel -n 50 --no-pager            # لاگ سرویس رله
+journalctl -u split-tunnel-core -n 50 --no-pager       # لاگ هسته Xray (سرور خارج)
+sudo bash install.sh upgrade                           # آپدیت به آخرین نسخه
+```
+
+---
+
+## ساختار کد منبع (Go خالص — بدون کتابخانهٔ خارجی)
 
 | فایل | وظیفه |
 |---|---|
 | `main.go` | پارس دستورات CLI، منوی تعاملی کنسول، `status` و مدیریت سیگنال‌ها |
-| `config.go` | ساختار `node.json` (۱۷ فیلد)، اعتبارسنجی، تولید `core.json` (به‌همراه مسدودسازی رنج‌های خصوصی با `blackhole`) و ساخت لینک `vless://` |
-| `setup.go` | دستور `init`: صدور CA داخلی (`ECDSA P-256`) و گواهی‌های دو-سالهٔ mTLS برای دو گره |
-| `relay.go` | هستهٔ رلهٔ HTTP/2، بافر استخرشدهٔ 32KiB، انتقال `X-CP-Tunnel-Client-IP` / `X-Forwarded-For`، سقف `MaxStreams` و سرور لوکال ادمین |
-| `prewarm.go` | چرخش دوره‌ای اتصال‌های Backhaul (`BackhaulMaxAgeSeconds`) و پیش‌گرم‌سازی (`BackhaulPrewarm` با `HEAD`) |
-| `live_limits.go` | جفت‌کردن نشست آپلود/دانلود (مهلت ۲۰ ثانیه) و اعمال محدودیت آی‌پی زنده (`LiveAddressPolicy`) |
-| `front.go` | فیلتر IP پیش از هندشیک TLS (`FrontNetworks`) برای حالت پشت پراکسی یا CDN |
-| `edgeconfig.go` | دستور `front-config`: تولید پیکربندی آمادهٔ `HAProxy` در حالت `mode tcp` |
-| `dashboard.go` | داشبورد وب فارسی تک‌فایلی روی `127.0.0.1:19080` برای مشاهدهٔ آمار زنده و ساخت لینک پنل |
-| `users.go` | دستور `user` (`list`/`add`/`remove`/`link`/`json`) و خروجی کامل کلاینت Xray با SOCKS5 (`127.0.0.1:10808`) |
-| `panel.go` | دستور `panel add /connect/NAME TARGET` برای اتصال به اینباند پنل‌ها |
-| `capacity.go` | محاسبهٔ ظرفیت سخت‌افزاری میزبان از `/proc/meminfo`، cgroups v1/v2 و `/proc/self/limits` |
-| `bench.go` | دستورهای `fixture` و `bench` (دارای کلاینت SOCKS5 داخلی بدون کتابخانهٔ خارجی) |
-| `lock_linux.go` / `lock_other.go` | قفل فایل انحصاری با `flock` در لینوکس |
-
----
-
-## باینری‌های آماده و بیلد خودکار (GitHub Actions)
-باینری‌های کامپایل‌شده برای **اوبونتو/لینوکس (`amd64`, `arm64`, `386`)** و **ویندوز (`amd64`)** در صفحهٔ [Releases](https://github.com/xemadx/split-tunnel/releases) موجودند.  
-در هر Push روی `main`، ورک‌فلو [ci-release.yml](.github/workflows/ci-release.yml) دستورات `go vet ./...` و `go test -v -race ./...` را اجرا و باینری‌ها را بیلد می‌کند.
+| `config.go` | ساختار `node.json` (۱۷ فیلد)، اعتبارسنجی، تولید `core.json` (مسدودسازی رنج خصوصی با `blackhole`) و ساخت لینک `vless://` |
+| `setup.go` | صدور CA داخلی (`ECDSA P-256`) و گواهی‌های دو-سالهٔ mTLS برای دو گره |
+| `relay.go` | هستهٔ رلهٔ HTTP/2، بافر استخرشدهٔ 32KiB، انتقال `X-CP-Tunnel-Client-IP` و سرور لوکال ادمین |
+| `prewarm.go` | چرخش دوره‌ای اتصال‌های Backhaul (`BackhaulMaxAgeSeconds`) و پیش‌گرم‌سازی (`BackhaulPrewarm`) |
+| `live_limits.go` | جفت‌کردن نشست آپلود/دانلود (مهلت ۲۰ ثانیه) و محدودیت آی‌پی زنده (`LiveAddressPolicy`) |
+| `front.go` / `edgeconfig.go` | فیلتر IP پیش از هندشیک TLS و ژنراتور کانفیگ `HAProxy` |
+| `dashboard.go` | داشبورد وب فارسی روی `127.0.0.1:19080` |
+| `users.go` / `panel.go` | مدیریت کاربران `core.json` و ثبت مسیرهای پنل |
+| `capacity.go` / `bench.go` | ظرفیت‌سنجی لینوکس (`/proc/meminfo`, cgroups) و ابزار تست سرعت `fixture`/`bench` |
+| `lock_linux.go` / `lock_other.go` | قفل انحصاری فایل با `flock` |
 
 ## مجوز
-منتشرشده تحت مجوز **MIT** — تمام سورس‌کد به‌صورت آزاد قابل بررسی، تغییر و توسعه است.
+منتشرشده تحت مجوز **MIT** — باینری‌های آماده برای اوبونتو (`amd64`, `arm64`, `386`) و ویندوز در [Releases](https://github.com/xemadx/split-tunnel/releases).
