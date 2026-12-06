@@ -9,7 +9,8 @@ fail() { echo "Split Tunnel: $*" >&2; exit 1; }
 case "$(uname -s):$(uname -m)" in
   Linux:x86_64) arch=amd64 ;;
   Linux:aarch64|Linux:arm64) arch=arm64 ;;
-  *) fail "Use a Linux AMD64 or ARM64 host." ;;
+  Linux:i386|Linux:i686) arch=386 ;;
+  *) fail "Use a Linux AMD64, ARM64, or 386 host." ;;
 esac
 
 for tool in curl sha256sum tar awk; do
