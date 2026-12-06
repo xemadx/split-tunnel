@@ -1,0 +1,64 @@
+name: CI and Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - run: go vet ./...
+      - run: go test -v -race ./...
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+
+      - name: Build release binaries
+        run: |
+          mkdir -p dist
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/split-tunnel .
+          tar -czf dist/split-tunnel-linux-amd64.tar.gz -C dist split-tunnel
+          rm dist/split-tunnel
+
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -trimpath -ldflags="-s -w" -o dist/split-tunnel .
+          tar -czf dist/split-tunnel-linux-arm64.tar.gz -C dist split-tunnel
+          rm dist/split-tunnel
+
+          CGO_ENABLED=0 GOOS=linux GOARCH=386 go build -trimpath -ldflags="-s -w" -o dist/split-tunnel .
+          tar -czf dist/split-tunnel-linux-386.tar.gz -C dist split-tunnel
+          rm dist/split-tunnel
+
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o dist/split-tunnel.exe .
+          (cd dist && zip -q split-tunnel-windows-amd64.zip split-tunnel.exe && rm split-tunnel.exe)
+
+          (cd dist && sha256sum split-tunnel-* > SHA256SUMS)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: split-tunnel-binaries
+          path: dist/*
+
+      - name: Publish GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
