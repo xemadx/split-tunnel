@@ -3,215 +3,294 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Split Tunnel | راهنمای جامع گرافیکی و نصب آسان تانل VLESS/XHTTP</title>
+  <title>Split Tunnel | راهنمای جامع گرافیکی و نصب آسان VLESS/XHTTP</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Vazirmatn:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #081110;
-      --bg-card: #0e1c1a;
-      --bg-soft: #132623;
-      --border: #1e3b36;
-      --text: #e8f3f0;
-      --muted: #93b3ac;
+      --bg: #050b0e;
+      --bg-elev: rgba(13, 25, 30, 0.78);
+      --bg-card: rgba(12, 24, 28, 0.86);
+      --bg-soft: rgba(17, 34, 39, 0.72);
+      --border: rgba(52, 211, 153, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.28);
+      --text: #eef6f7;
+      --muted: #94b0b7;
       --accent: #34d399;
-      --accent-2: #38bdf8;
-      --warn: #fbbf24;
-      --danger: #f87171;
-      --code-bg: #050b0a;
-      --radius: 16px;
+      --accent-glow: rgba(52, 211, 153, 0.25);
+      --cyan: #38bdf8;
+      --cyan-glow: rgba(56, 189, 248, 0.24);
+      --amber: #fbbf24;
+      --code-bg: #04090b;
+      --radius: 18px;
     }
+
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
-      background: radial-gradient(circle at 15% 10%, #102b26 0%, var(--bg) 45%), var(--bg);
       color: var(--text);
-      font-family: 'Vazirmatn', Tahoma, sans-serif;
-      line-height: 1.85;
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      line-height: 1.9;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 75% 45% at 18% 0%, rgba(16, 185, 129, 0.16) 0%, transparent 65%),
+        radial-gradient(ellipse 65% 45% at 85% 8%, rgba(56, 189, 248, 0.14) 0%, transparent 65%),
+        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      background-attachment: fixed;
     }
+
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    code, pre, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    code, pre, .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 22px; }
 
-    /* Nav */
+    /* Navbar */
     nav {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(8, 17, 16, 0.85);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 60;
+      background: rgba(5, 11, 14, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
     .nav-inner {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 16px; padding: 14px 20px; max-width: 1120px; margin: 0 auto; flex-wrap: wrap;
+      gap: 16px; padding: 14px 22px; max-width: 1140px; margin: 0 auto; flex-wrap: wrap;
     }
     .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 800; font-size: 18px; color: var(--text); direction: ltr;
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 18px; letter-spacing: 0.04em;
+      color: var(--text); direction: ltr;
     }
     .brand-dot {
-      width: 11px; height: 11px; border-radius: 50%;
-      background: var(--accent); box-shadow: 0 0 14px var(--accent);
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      box-shadow: 0 0 16px var(--accent);
     }
-    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
-    .nav-links a { color: var(--muted); font-weight: 500; }
-    .nav-links a:hover { color: var(--accent); text-decoration: none; }
+    .nav-links { display: flex; gap: 22px; flex-wrap: wrap; font-size: 14px; }
+    .nav-links a {
+      color: var(--muted); font-weight: 500; transition: color .2s ease;
+    }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
 
     /* Hero */
-    .hero { padding: 56px 0 36px; text-align: center; }
+    .hero { padding: 66px 0 42px; text-align: center; }
     .badge {
       display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(52, 211, 153, 0.12);
+      background: linear-gradient(135deg, rgba(52,211,153,0.12), rgba(56,189,248,0.10));
       border: 1px solid rgba(52, 211, 153, 0.35);
-      color: var(--accent); padding: 6px 14px; border-radius: 999px;
-      font-size: 13px; font-weight: 600; margin-bottom: 18px;
+      color: #a7f3d0; padding: 6px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; margin-bottom: 20px;
+      box-shadow: 0 4px 24px rgba(16, 185, 129, 0.12);
+    }
+    .badge-pulse {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
     }
     h1 {
-      font-size: clamp(28px, 4.6vw, 48px); line-height: 1.3;
-      margin: 0 auto 16px; max-width: 820px; font-weight: 800;
+      font-size: clamp(30px, 5vw, 52px); line-height: 1.32;
+      margin: 0 auto 18px; max-width: 840px; font-weight: 900;
+      background: linear-gradient(180deg, #ffffff 20%, #b7e4df 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     .hero p {
-      color: var(--muted); max-width: 720px; margin: 0 auto 28px; font-size: 17px;
+      color: var(--muted); max-width: 720px; margin: 0 auto 30px; font-size: 17px;
     }
-    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
     .btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      padding: 12px 22px; border-radius: 12px; font-weight: 700; font-size: 15px;
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 13px 24px; border-radius: 13px; font-weight: 700; font-size: 15px;
       border: 1px solid transparent; cursor: pointer; font-family: inherit;
-      transition: transform .15s ease, box-shadow .15s ease;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
     }
-    .btn:hover { transform: translateY(-1px); text-decoration: none; }
+    .btn:hover { transform: translateY(-2px); text-decoration: none; }
     .btn-primary {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #031510; box-shadow: 0 8px 26px rgba(16, 185, 129, 0.25);
+      background: linear-gradient(135deg, #34d399 0%, #06b6d4 100%);
+      color: #031512; box-shadow: 0 10px 30px rgba(52, 211, 153, 0.25);
     }
     .btn-ghost {
-      background: var(--bg-card); color: var(--text); border-color: var(--border);
+      background: var(--bg-card); color: var(--text);
+      border-color: rgba(255, 255, 255, 0.12); backdrop-filter: blur(10px);
     }
+    .btn-ghost:hover { border-color: var(--cyan); }
+
+    /* Stats strip */
+    .stats-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px; margin: 38px 0 10px;
+    }
+    .stat-pill {
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px; padding: 14px 18px; text-align: right;
+      backdrop-filter: blur(10px);
+    }
+    .stat-pill strong { display: block; font-size: 15px; color: var(--text); margin-bottom: 2px; }
+    .stat-pill span { font-size: 13px; color: var(--muted); }
 
     /* Sections */
-    section { padding: 34px 0; }
-    .sec-head { margin-bottom: 22px; }
+    section { padding: 40px 0; }
+    .sec-head { margin-bottom: 24px; }
     .sec-head h2 { font-size: 26px; margin: 0 0 6px; font-weight: 800; }
-    .sec-head p { color: var(--muted); margin: 0; }
+    .sec-head p { color: var(--muted); margin: 0; font-size: 15px; }
 
     .card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 22px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(14px);
+      border-radius: var(--radius); padding: 24px;
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 
-    /* SVG Diagram */
+    /* Diagram Container */
     .diagram-box {
-      background: linear-gradient(180deg, #0b1715 0%, #07100f 100%);
-      border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 18px; overflow-x: auto;
+      background: radial-gradient(circle at 50% 45%, rgba(16, 48, 52, 0.45), rgba(5, 11, 14, 0.95));
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 20px; padding: 20px; overflow-x: auto;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 20px 55px rgba(0,0,0,0.45);
     }
-    .diagram-box svg { width: 100%; min-width: 680px; height: auto; display: block; }
-    @keyframes dashMove {
-      to { stroke-dashoffset: -40; }
+    .diagram-box svg {
+      width: 100%; min-width: 760px; height: auto; display: block;
+      font-family: 'Vazirmatn', system-ui, sans-serif;
     }
-    .flow-up { stroke-dasharray: 10 8; animation: dashMove 1.1s linear infinite; }
-    .flow-down { stroke-dasharray: 10 8; animation: dashMove 0.9s linear infinite; }
 
-    /* Pill / Callout */
+    /* Smooth continuous dash animation: period = 12 + 12 = 24 => offset = -24 (ZERO stutter!) */
+    @keyframes smoothDash {
+      from { stroke-dashoffset: 0; }
+      to   { stroke-dashoffset: -24; }
+    }
+    .dash-smooth {
+      stroke-dasharray: 12 12;
+      animation: smoothDash 0.85s linear infinite;
+    }
+
+    /* Callout */
     .callout {
-      display: flex; gap: 12px; align-items: flex-start;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 14px; padding: 16px 18px; margin-top: 16px;
+      display: flex; gap: 14px; align-items: flex-start;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(52, 211, 153, 0.06));
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      border-radius: 16px; padding: 18px 20px; margin-top: 18px;
     }
-    .callout.warn {
-      background: rgba(251, 191, 36, 0.08);
-      border-color: rgba(251, 191, 36, 0.3);
+    .callout-icon {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      background: rgba(56, 189, 248, 0.16); color: var(--cyan);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
     }
-    .callout strong { display: block; margin-bottom: 4px; }
+    .callout strong { display: block; margin-bottom: 4px; color: #e0f2fe; }
+    .callout p { margin: 0; color: var(--muted); font-size: 14.5px; }
 
-    /* Command Builder */
+    /* Builder Form */
     .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px; margin-bottom: 20px;
     }
     .field label {
       display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600;
     }
-    .field input, .field select {
-      width: 100%; padding: 11px 13px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--code-bg);
+    .field input {
+      width: 100%; padding: 12px 14px; border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.1); background: var(--code-bg);
       color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 13.5px;
-      outline: none; direction: ltr;
+      outline: none; direction: ltr; transition: border-color .2s, box-shadow .2s;
     }
-    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15);
+    }
 
     /* Tabs */
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
     .tab-btn {
-      background: var(--bg-soft); color: var(--muted); border: 1px solid var(--border);
-      padding: 9px 16px; border-radius: 10px; cursor: pointer; font-family: inherit;
-      font-weight: 700; font-size: 14px;
+      background: var(--bg-soft); color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 10px 18px; border-radius: 11px; cursor: pointer; font-family: inherit;
+      font-weight: 700; font-size: 14px; transition: all .18s ease;
     }
+    .tab-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.18); }
     .tab-btn.active {
-      background: rgba(52, 211, 153, 0.16); color: var(--accent);
-      border-color: rgba(52, 211, 153, 0.5);
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.2), rgba(56, 189, 248, 0.14));
+      color: var(--accent); border-color: rgba(52, 211, 153, 0.5);
     }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* Code blocks */
+    /* Step cards & Code */
     .step-card {
-      background: var(--bg-soft); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px; margin-bottom: 14px;
+      background: var(--bg-soft); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 15px; padding: 18px 20px; margin-bottom: 14px;
     }
     .step-title {
-      display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 10px;
+      display: flex; align-items: center; gap: 11px; font-weight: 700; margin-bottom: 8px;
+      font-size: 15.5px;
     }
     .step-num {
-      width: 28px; height: 28px; border-radius: 8px;
-      background: var(--accent); color: #041c15;
-      display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px;
+      width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      color: #031510; display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px;
     }
     .code-wrap {
-      position: relative; background: var(--code-bg); border: 1px solid #18302c;
-      border-radius: 12px; padding: 14px 14px 14px 76px; direction: ltr; text-align: left;
-      overflow-x: auto; margin-top: 8px;
+      position: relative; background: var(--code-bg);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 15px 16px 15px 86px; direction: ltr; text-align: left;
+      overflow-x: auto; margin-top: 10px;
     }
     .code-wrap pre {
-      margin: 0; font-size: 13px; color: #d8f5ec; line-height: 1.65; white-space: pre;
+      margin: 0; font-size: 13px; color: #d8f5ec; line-height: 1.7; white-space: pre;
     }
     .copy-btn {
       position: absolute; top: 10px; left: 10px;
-      background: #17342f; color: var(--accent); border: 1px solid var(--border);
-      border-radius: 8px; padding: 5px 10px; font-size: 12px; cursor: pointer;
-      font-family: 'Vazirmatn', sans-serif; font-weight: 700;
+      background: rgba(52, 211, 153, 0.14); color: var(--accent);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 8px; padding: 5px 12px; font-size: 12px; cursor: pointer;
+      font-family: 'Vazirmatn', sans-serif; font-weight: 700; transition: all .15s ease;
     }
-    .copy-btn:hover { background: #1f463f; }
+    .copy-btn:hover { background: rgba(52, 211, 153, 0.25); }
+    .copy-btn.copied {
+      background: var(--accent); color: #041c15; border-color: var(--accent);
+    }
 
-    /* Architecture modules */
+    /* Architecture cards */
     .mod-card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 16px;
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px; padding: 18px;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+    .mod-card:hover {
+      transform: translateY(-3px); border-color: rgba(52, 211, 153, 0.35);
     }
     .mod-tag {
       display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 12px;
-      background: rgba(56, 189, 248, 0.12); color: var(--accent-2);
-      padding: 2px 9px; border-radius: 6px; margin-bottom: 8px; direction: ltr;
+      background: rgba(56, 189, 248, 0.12); color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      padding: 3px 10px; border-radius: 7px; margin-bottom: 10px; direction: ltr;
     }
-    .mod-card h3 { margin: 4px 0 6px; font-size: 16px; }
-    .mod-card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .mod-card h3 { margin: 2px 0 6px; font-size: 16.5px; font-weight: 700; }
+    .mod-card p { margin: 0; font-size: 13.8px; color: var(--muted); }
 
-    /* Accordion */
+    /* FAQ */
     details {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px 18px; margin-bottom: 10px;
+      background: var(--bg-card); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px; padding: 16px 20px; margin-bottom: 12px;
+      transition: border-color .2s;
     }
-    summary { cursor: pointer; font-weight: 700; color: var(--text); }
-    details p { color: var(--muted); margin: 10px 0 0; font-size: 14px; }
+    details[open] { border-color: rgba(52, 211, 153, 0.32); }
+    summary {
+      cursor: pointer; font-weight: 700; color: var(--text); font-size: 15.5px;
+      list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    summary::after { content: '+'; color: var(--accent); font-size: 20px; font-weight: 700; }
+    details[open] summary::after { content: '−'; }
+    details p { color: var(--muted); margin: 12px 0 0; font-size: 14.5px; }
 
     footer {
-      border-top: 1px solid var(--border); margin-top: 40px; padding: 24px 0 40px;
+      border-top: 1px solid rgba(255,255,255,0.07); margin-top: 48px; padding: 28px 0 42px;
       color: var(--muted); font-size: 14px; text-align: center;
     }
   </style>
@@ -231,14 +310,21 @@
   </nav>
 
   <header class="hero container">
-    <div class="badge">● کاملاً اوپن‌سورس (MIT) · Go خالص · بدون وابستگی خارجی</div>
+    <div class="badge"><span class="badge-pulse"></span> کاملاً اوپن‌سورس (MIT) · Go خالص · بدون وابستگی خارجی</div>
     <h1>تانل دو-سروری VLESS / XHTTP<br />با تفکیک مسیر آپلود و دانلود</h1>
     <p>
-      درخواست‌های <strong>آپلود</strong> از سرور ایران و با لینک امن رمزنگاری‌شده به سرور خارج می‌روند، اما حجم سنگین <strong>دانلود</strong> مستقیماً از سرور خارج (یا CDN/لبه) به دست کاربر برمی‌گردد؛ بدون نیاز به رد شدن دانلود از سرور ایران.
+      درخواست‌های <strong>آپلود</strong> از سرور ایران و با لینک رمزنگاری‌شده به سرور خارج می‌روند، اما حجم سنگین <strong>دانلود</strong> مستقیماً از سرور خارج (یا CDN) به کاربر برمی‌گردد؛ بدون عبور دانلود از سرور ایران.
     </p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#builder">شروع نصب آسان (تولید خودکار دستورات)</a>
-      <a class="btn btn-ghost" href="https://github.com/xemadx/split-tunnel/releases/latest" target="_blank">دانلود باینری‌های آماده</a>
+      <a class="btn btn-primary" href="#builder">شروع نصب آسان اوبونتو</a>
+      <a class="btn btn-ghost" href="https://github.com/xemadx/split-tunnel/releases/latest" target="_blank">دانلود باینری‌های آماده (v1.0.0)</a>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-pill"><strong>جریان یک‌طرفه (Split)</strong><span>کاهش چشمگیر ترافیک مصرفی سرور ایران</span></div>
+      <div class="stat-pill"><strong>ارتباط داخلی mTLS</strong><span>گواهی دو-ساله با الگوریتم ECDSA P-256</span></div>
+      <div class="stat-pill"><strong>سازگار با پنل‌ها</strong><span>اتصال مستقیم به 3x-ui، NX و Xray-core</span></div>
+      <div class="stat-pill"><strong>داشبورد فارسی لوکال</strong><span>آمار زنده و ساخت لینک روی پورت 19080</span></div>
     </div>
   </header>
 
@@ -247,74 +333,143 @@
     <!-- Section 1: Visual Flow -->
     <section id="how-it-works">
       <div class="sec-head">
-        <h2>۱. تفاوت تانل عادی با Split Tunnel دقیقاً چیست؟</h2>
-        <p>به جای اینکه کل ترافیک رفت‌وبرگشت از سرور ایران رد شود، آپلود و دانلود دو مسیر جدا دارند.</p>
+        <h2>۱. مسیر واقعی بسته‌ها در Split Tunnel چطور است؟</h2>
+        <p>به جریان سبز (آپلود از ایران) و جریان آبی (دانلود مستقیم از خارج به کاربر) در دیاگرام زندهٔ زیر نگاه کنید.</p>
       </div>
 
       <div class="diagram-box">
-        <svg viewBox="0 0 920 330" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 960 390" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-              <path d="M0,0 L0,6 L9,3 z" fill="#34d399" />
+            <filter id="glowGreen" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <filter id="glowBlue" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.5" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto">
+              <path d="M0,0.5 L0,6.5 L9,3.5 z" fill="#34d399" />
             </marker>
-            <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
-              <path d="M0,0 L0,6 L9,3 z" fill="#38bdf8" />
+            <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="3.5" orient="auto">
+              <path d="M0,0.5 L0,6.5 L9,3.5 z" fill="#38bdf8" />
             </marker>
           </defs>
 
-          <!-- Background labels -->
-          <rect x="20" y="30" width="185" height="260" rx="16" fill="#0e1f1d" stroke="#244a43" />
-          <text x="112" y="65" fill="#e8f3f0" font-size="16" font-weight="700" text-anchor="middle" font-family="Vazirmatn">گوشی / کامپیوتر کاربر</text>
-          <text x="112" y="90" fill="#93b3ac" font-size="12" text-anchor="middle" font-family="JetBrains Mono">Xray / v2rayN / Nekobox</text>
-          <rect x="42" y="120" width="140" height="44" rx="10" fill="#132c28" stroke="#34d399" />
-          <text x="112" y="147" fill="#34d399" font-size="13" font-weight="700" text-anchor="middle" font-family="Vazirmatn">ارسال درخواست (POST)</text>
-          <rect x="42" y="205" width="140" height="44" rx="10" fill="#122733" stroke="#38bdf8" />
-          <text x="112" y="232" fill="#38bdf8" font-size="13" font-weight="700" text-anchor="middle" font-family="Vazirmatn">دریافت پاسخ (GET)</text>
+          <!-- Node 1: Client -->
+          <rect x="20" y="34" width="196" height="318" rx="18" fill="#0b1a1d" stroke="#244f4c" stroke-width="1.5" />
+          <text x="118" y="68" fill="#eef6f7" font-size="16" font-weight="800" text-anchor="middle">دستگاه کاربر</text>
+          <text x="118" y="92" fill="#94b0b7" font-size="12" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">Xray / v2rayN / Nekobox</text>
 
-          <!-- Iran Server -->
-          <rect x="340" y="25" width="215" height="135" rx="16" fill="#0f2420" stroke="#34d399" stroke-width="1.5" />
-          <text x="447" y="54" fill="#34d399" font-size="16" font-weight="700" text-anchor="middle" font-family="Vazirmatn">سرور ایران (نقش upload)</text>
-          <text x="447" y="76" fill="#93b3ac" font-size="12" text-anchor="middle" font-family="JetBrains Mono">up.example.org:443</text>
-          <text x="447" y="102" fill="#d1fae5" font-size="12" text-anchor="middle" font-family="Vazirmatn">فقط سرویس split-tunnel</text>
-          <text x="447" y="124" fill="#93b3ac" font-size="11.5" text-anchor="middle" font-family="Vazirmatn">بدون نیاز به نصب Xray</text>
-          <text x="447" y="144" fill="#fbbf24" font-size="11" text-anchor="middle" font-family="JetBrains Mono">Dashboard: 127.0.0.1:19080</text>
+          <rect x="38" y="122" width="160" height="52" rx="12" fill="#0e2a23" stroke="#34d399" stroke-width="1.3" />
+          <text x="118" y="145" fill="#34d399" font-size="13.5" font-weight="700" text-anchor="middle">ارسال آپلود</text>
+          <text x="118" y="164" fill="#a7f3d0" font-size="11" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">HTTP POST (stream-up)</text>
 
-          <!-- Foreign Server -->
-          <rect x="685" y="25" width="215" height="265" rx="16" fill="#0e1f28" stroke="#38bdf8" stroke-width="1.5" />
-          <text x="792" y="54" fill="#38bdf8" font-size="16" font-weight="700" text-anchor="middle" font-family="Vazirmatn">سرور خارج (نقش exit)</text>
-          <text x="792" y="76" fill="#93b3ac" font-size="12" text-anchor="middle" font-family="JetBrains Mono">down.example.org:443</text>
+          <rect x="38" y="264" width="160" height="52" rx="12" fill="#0d2532" stroke="#38bdf8" stroke-width="1.3" />
+          <text x="118" y="287" fill="#38bdf8" font-size="13.5" font-weight="700" text-anchor="middle">دریافت دانلود</text>
+          <text x="118" y="306" fill="#bae6fd" font-size="11" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">HTTP GET (downloadSettings)</text>
 
-          <rect x="705" y="94" width="175" height="40" rx="8" fill="#132c37" stroke="#2c596b" />
-          <text x="792" y="119" fill="#e8f3f0" font-size="12" text-anchor="middle" font-family="JetBrains Mono">Backhaul mTLS :9443</text>
+          <!-- Node 2: Iran Server -->
+          <rect x="368" y="34" width="224" height="172" rx="18" fill="#0b211e" stroke="#34d399" stroke-width="1.6" />
+          <text x="480" y="65" fill="#34d399" font-size="16" font-weight="800" text-anchor="middle">سرور ایران (آپلود)</text>
+          <text x="480" y="88" fill="#94b0b7" font-size="12" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">up.example.org:443</text>
+          <rect x="388" y="102" width="184" height="32" rx="8" fill="#102c27" stroke="#22574d" />
+          <text x="480" y="122" fill="#d1fae5" font-size="12" font-weight="600" text-anchor="middle">فقط رلهٔ split-tunnel</text>
+          <text x="480" y="156" fill="#94b0b7" font-size="11.5" text-anchor="middle">بدون نیاز به نصب Xray</text>
+          <text x="480" y="182" fill="#fbbf24" font-size="11" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">Admin: 127.0.0.1:19080</text>
 
-          <rect x="705" y="148" width="175" height="44" rx="8" fill="#132c37" stroke="#38bdf8" />
-          <text x="792" y="174" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle" font-family="Vazirmatn">Xray-core / پنل 3x-ui</text>
-          <text x="792" y="187" fill="#93b3ac" font-size="10.5" text-anchor="middle" font-family="JetBrains Mono">127.0.0.1:19081 (Loopback)</text>
+          <!-- Node 3: Foreign Server -->
+          <rect x="724" y="34" width="216" height="318" rx="18" fill="#0b1d28" stroke="#38bdf8" stroke-width="1.6" />
+          <text x="832" y="65" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle">سرور خارج (خروجی)</text>
+          <text x="832" y="88" fill="#94b0b7" font-size="12" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">down.example.org:443</text>
 
-          <rect x="705" y="206" width="175" height="40" rx="8" fill="#132c37" stroke="#2c596b" />
-          <text x="792" y="230" fill="#e8f3f0" font-size="12" text-anchor="middle" font-family="Vazirmatn">ورودی دانلود عمومی :443</text>
-          <text x="792" y="272" fill="#93b3ac" font-size="11" text-anchor="middle" font-family="Vazirmatn">خروجی آزاد به اینترنت + Blackhole لوکال</text>
+          <rect x="742" y="106" width="180" height="44" rx="10" fill="#102a37" stroke="#2a607a" />
+          <text x="832" y="126" fill="#e8f3f0" font-size="12" font-weight="700" text-anchor="middle">ورودی Backhaul</text>
+          <text x="832" y="142" fill="#94b0b7" font-size="10.8" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">:9443 (HTTP/2 + mTLS)</text>
 
-          <!-- Upload path -->
-          <path d="M 182 138 C 250 138, 260 95, 340 95" fill="none" stroke="#34d399" stroke-width="3" class="flow-up" marker-end="url(#arrowGreen)" />
-          <text x="262" y="88" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle" font-family="Vazirmatn">۱. آپلود TLS</text>
+          <rect x="742" y="170" width="180" height="54" rx="10" fill="#102a37" stroke="#38bdf8" stroke-width="1.2" />
+          <text x="832" y="193" fill="#38bdf8" font-size="12.5" font-weight="700" text-anchor="middle">هسته Xray / پنل 3x-ui</text>
+          <text x="832" y="212" fill="#94b0b7" font-size="10.8" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">127.0.0.1:19081</text>
 
-          <!-- Backhaul path -->
-          <path d="M 555 114 L 703 114" fill="none" stroke="#34d399" stroke-width="3" class="flow-up" marker-end="url(#arrowGreen)" />
-          <text x="628" y="102" fill="#a7f3d0" font-size="11.5" font-weight="700" text-anchor="middle" font-family="Vazirmatn">۲. HTTP/2 + mTLS</text>
-          <text x="628" y="132" fill="#93b3ac" font-size="10.5" text-anchor="middle" font-family="Vazirmatn">گواهی ECDSA 2 ساله</text>
+          <rect x="742" y="264" width="180" height="52" rx="10" fill="#102a37" stroke="#2a607a" />
+          <text x="832" y="287" fill="#e8f3f0" font-size="12.5" font-weight="700" text-anchor="middle">خروجی دانلود عمومی</text>
+          <text x="832" y="306" fill="#bae6fd" font-size="10.8" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">TLS :443 (Direct / CDN)</text>
 
-          <!-- Download path -->
-          <path d="M 705 227 L 188 227" fill="none" stroke="#38bdf8" stroke-width="3.2" class="flow-down" marker-end="url(#arrowBlue)" />
-          <text x="447" y="216" fill="#38bdf8" font-size="13" font-weight="700" text-anchor="middle" font-family="Vazirmatn">۳. دانلود مستقیم از سرور خارج به کاربر (بدون عبور از ایران)</text>
+          <text x="832" y="338" fill="#94b0b7" font-size="11" text-anchor="middle">مسدودسازی رنج داخلی با Blackhole</text>
+
+          <!-- Internal connection inside Foreign Server: Backhaul -> Core -> Download -->
+          <path d="M 832 150 L 832 168" stroke="#34d399" stroke-width="2" />
+          <path d="M 832 224 L 832 262" stroke="#38bdf8" stroke-width="2" />
+
+          <!-- PATH 1: Client -> Iran (Upload) -->
+          <path id="pathUp1" d="M 200 148 C 272 148, 286 122, 360 122" fill="none" stroke="rgba(52,211,153,0.22)" stroke-width="4" />
+          <path d="M 200 148 C 272 148, 286 122, 360 122" fill="none" stroke="#34d399" stroke-width="2.5" class="dash-smooth" marker-end="url(#arrowGreen)" />
+          <rect x="234" y="84" width="104" height="24" rx="7" fill="#0d2621" stroke="rgba(52,211,153,0.4)" />
+          <text x="286" y="100" fill="#a7f3d0" font-size="11.5" font-weight="700" text-anchor="middle">۱. آپلود TLS</text>
+
+          <!-- Moving packets on Path 1 -->
+          <circle r="4.5" fill="#6ee7b7" filter="url(#glowGreen)">
+            <animateMotion dur="1.7s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#pathUp1" />
+            </animateMotion>
+          </circle>
+          <circle r="4.5" fill="#6ee7b7" filter="url(#glowGreen)">
+            <animateMotion dur="1.7s" begin="0.85s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#pathUp1" />
+            </animateMotion>
+          </circle>
+
+          <!-- PATH 2: Iran -> Foreign (Backhaul) -->
+          <path id="pathUp2" d="M 594 128 L 734 128" fill="none" stroke="rgba(52,211,153,0.22)" stroke-width="4" />
+          <path d="M 594 128 L 734 128" fill="none" stroke="#34d399" stroke-width="2.5" class="dash-smooth" marker-end="url(#arrowGreen)" />
+          <rect x="605" y="84" width="114" height="24" rx="7" fill="#0d2621" stroke="rgba(52,211,153,0.4)" />
+          <text x="662" y="100" fill="#a7f3d0" font-size="11.5" font-weight="700" text-anchor="middle">۲. تونل امن mTLS</text>
+          <text x="662" y="150" fill="#94b0b7" font-size="10.8" text-anchor="middle">گواهی ECDSA دو-ساله</text>
+
+          <!-- Moving packets on Path 2 -->
+          <circle r="4.5" fill="#6ee7b7" filter="url(#glowGreen)">
+            <animateMotion dur="1.4s" repeatCount="indefinite">
+              <mpath href="#pathUp2" />
+            </animateMotion>
+          </circle>
+          <circle r="4.5" fill="#6ee7b7" filter="url(#glowGreen)">
+            <animateMotion dur="1.4s" begin="0.7s" repeatCount="indefinite">
+              <mpath href="#pathUp2" />
+            </animateMotion>
+          </circle>
+
+          <!-- PATH 3: Foreign -> Client (Direct Download) -->
+          <path id="pathDown" d="M 740 290 L 206 290" fill="none" stroke="rgba(56,189,248,0.20)" stroke-width="5" />
+          <path d="M 740 290 L 206 290" fill="none" stroke="#38bdf8" stroke-width="2.8" class="dash-smooth" marker-end="url(#arrowBlue)" />
+          <rect x="326" y="250" width="290" height="26" rx="8" fill="#0c2431" stroke="rgba(56,189,248,0.45)" />
+          <text x="471" y="267" fill="#bae6fd" font-size="12" font-weight="700" text-anchor="middle">۳. دانلود مستقیم از سرور خارج به کاربر (بدون عبور از ایران)</text>
+
+          <!-- Moving packets on Path 3 -->
+          <circle r="5" fill="#7dd3fc" filter="url(#glowBlue)">
+            <animateMotion dur="2.2s" repeatCount="indefinite">
+              <mpath href="#pathDown" />
+            </animateMotion>
+          </circle>
+          <circle r="5" fill="#7dd3fc" filter="url(#glowBlue)">
+            <animateMotion dur="2.2s" begin="0.73s" repeatCount="indefinite">
+              <mpath href="#pathDown" />
+            </animateMotion>
+          </circle>
+          <circle r="5" fill="#7dd3fc" filter="url(#glowBlue)">
+            <animateMotion dur="2.2s" begin="1.46s" repeatCount="indefinite">
+              <mpath href="#pathDown" />
+            </animateMotion>
+          </circle>
         </svg>
       </div>
 
       <div class="callout">
-        <div>💡</div>
+        <div class="callout-icon">⚡</div>
         <div>
-          <strong>چرا هنوز به اسکریپت <code dir="ltr">install.sh</code> نیاز داریم؟ (یا می‌توان بدون آن نصب کرد؟)</strong>
-          برای اجرای دستی در سرور، لازم نیست هیچ فایل Bash بنویسید؛ <code dir="ltr">install.sh</code> خودش همان نصاب آمادهٔ تک‌خطی است که باینری را با چک کردن <code dir="ltr">SHA256</code> دانلود می‌کند، هستهٔ رسمی <code dir="ltr">Xray-core</code> را می‌گیرد، کاربر غیرریشه می‌سازد و سرویس <code dir="ltr">systemd</code> را با تنظیمات امنیتی فعال می‌کند. حتی تمام دستوراتش را در بخش پایین به‌صورت آماده برایتان می‌سازیم.
+          <strong>آیا هنوز به اسکریپت Bash (<code dir="ltr">install.sh</code>) نیاز داریم؟</strong>
+          <p>
+            لازم نیست خودتان هیچ اسکریپتی بنویسید! فایل <code dir="ltr">install.sh</code> در مخزن، همان <strong>نصاب آسان و خودکار اوبونتو</strong> است که باینری را می‌گیرد، هش <code dir="ltr">SHA256</code> را چک می‌کند، هستهٔ <code dir="ltr">Xray-core</code> را نصب می‌کند، کاربر غیرریشه می‌سازد و سرویس <code dir="ltr">systemd</code> را فعال می‌کند. در بخش پایین کافیست دامنه‌هایت را وارد کنی تا دستورات دقیق آمادهٔ اجرا را تحویل بگیری.
+          </p>
         </div>
       </div>
     </section>
@@ -323,7 +478,7 @@
     <section id="builder">
       <div class="sec-head">
         <h2>۲. سازندهٔ هوشمند دستورات نصب (ویژهٔ سرورهای اوبونتو)</h2>
-        <p>مشخصات سرورهایت را بنویس تا دستورات دقیق و آمادهٔ کپی را بلافاصله تحویل بگیری.</p>
+        <p>مشخصات سرورهایت را بنویس تا تمام دستورات بدون خطا و آمادهٔ کپی برایت ساخته شوند.</p>
       </div>
 
       <div class="card">
@@ -337,7 +492,7 @@
             <input id="f-down" value="down.example.org:443" />
           </div>
           <div class="field">
-            <label>نام روی گواهی TLS دانلود (معمولاً همان دامنهٔ دانلود)</label>
+            <label>نام روی گواهی TLS دانلود (معمولاً دامنهٔ دانلود)</label>
             <input id="f-tls" value="down.example.org" />
           </div>
           <div class="field">
@@ -347,15 +502,15 @@
         </div>
 
         <div class="tabs">
-          <button class="tab-btn active" data-tab="t-standalone">حالت استاندارد (مدیریت کاربر داخلی)</button>
-          <button class="tab-btn" data-tab="t-panel">اتصال به پنل (3x-ui / NX / ...)</button>
+          <button class="tab-btn active" data-tab="t-standalone">نصب استاندارد (مدیریت کاربر داخلی)</button>
+          <button class="tab-btn" data-tab="t-panel">اتصال به پنل (3x-ui / NX)</button>
           <button class="tab-btn" data-tab="t-edge">حالت پشت پراکسی (HAProxy / Cloudflare)</button>
         </div>
 
         <div id="t-standalone" class="tab-panel active">
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۱</span> پیش‌نیاز در هر دو سرور: دامنه و گواهی SSL (Certbot)</div>
-            <p style="margin:0;color:var(--muted);font-size:14px">روی سرور ایران ركورد DNS دامنهٔ آپلود و روی سرور خارج ركورد DNS دامنهٔ دانلود را ست کنید و با Certbot گواهی بگیرید:</p>
+            <div class="step-title"><span class="step-num">۱</span> دریافت گواهی SSL معتبر روی هر دو سرور (Certbot)</div>
+            <p style="margin:0;color:var(--muted);font-size:14px">روی هر سرور پس از ست کردن DNS دامنهٔ مربوطه، با دستور زیر گواهی Let's Encrypt بگیرید:</p>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
               <pre id="cmd-certbot"></pre>
@@ -363,7 +518,7 @@
           </div>
 
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۲</span> ساخت فایل‌های جفت سرور (فقط یک‌بار روی سرور خارج)</div>
+            <div class="step-title"><span class="step-num">۲</span> تولید تنظیمات جفت سرور (یک‌بار روی سرور خارج)</div>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
               <pre id="cmd-init"></pre>
@@ -371,7 +526,7 @@
           </div>
 
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۳</span> نصب سرویس روی سرور خارج (Exit) و ساخت لینک کاربر</div>
+            <div class="step-title"><span class="step-num">۳</span> نصب روی سرور خارج (Exit) و دریافت لینک کاربر</div>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
               <pre id="cmd-exit"></pre>
@@ -380,7 +535,7 @@
 
           <div class="step-card">
             <div class="step-title"><span class="step-num">۴</span> انتقال پوشهٔ <code dir="ltr">upload</code> به سرور ایران و نصب</div>
-            <p style="margin:0;color:var(--muted);font-size:14px">پوشهٔ <code dir="ltr">cp-deployment/upload</code> را (با <code dir="ltr">scp</code> یا SFTP) به سرور ایران منتقل کرده و اجرا کنید:</p>
+            <p style="margin:0;color:var(--muted);font-size:14px">پوشهٔ <code dir="ltr">cp-deployment/upload</code> را با SFTP یا <code dir="ltr">scp</code> به سرور ایران کپی کرده و دستور زیر را بزنید:</p>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
               <pre id="cmd-upload"></pre>
@@ -390,13 +545,13 @@
 
         <div id="t-panel" class="tab-panel">
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۱</span> ساخت اینباند داخل پنل (روی سرور خارج)</div>
+            <div class="step-title"><span class="step-num">۱</span> ساخت اینباند محلی داخل پنل (روی سرور خارج)</div>
             <p style="margin:0;color:var(--muted);font-size:14px">
               در پنل <strong>3x-ui</strong> یا <strong>NX</strong> یک اینباند <strong>VLESS</strong> با شبکهٔ <strong>XHTTP</strong>، آدرس Listen برابر <code dir="ltr">127.0.0.1</code>، پورت دلخواه مثلاً <code dir="ltr">19101</code>، مسیر <code dir="ltr">/connect/shop</code>، حالت <code dir="ltr">auto</code> و <strong>TLS خاموش</strong> بسازید.
             </p>
           </div>
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۲</span> ثبت مسیر پنل روی هر دو سرور</div>
+            <div class="step-title"><span class="step-num">۲</span> معرفی مسیر پنل به هر دو گره</div>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
               <pre># روی سرور خارج:
@@ -409,8 +564,8 @@ sudo systemctl restart split-tunnel</pre>
             </div>
           </div>
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۳</span> باز کردن داشبورد فارسی و ساخت لینک کاربر پنل</div>
-            <p style="margin:0;color:var(--muted);font-size:14px">از کامپیوتر خودتان به سرور خارج SSH بزنید و در مرورگر <code dir="ltr">http://127.0.0.1:19080</code> را باز کنید؛ UUID کاربر پنل را بدهید تا لینک آماده بدهد:</p>
+            <div class="step-title"><span class="step-num">۳</span> باز کردن داشبورد وب فارسی و ساخت لینک کاربر پنل</div>
+            <p style="margin:0;color:var(--muted);font-size:14px">از کامپیوتر خودتان تونل SSH بزنید و در مرورگر <code dir="ltr">http://127.0.0.1:19080</code> را باز کنید:</p>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
               <pre>ssh -N -L 19080:127.0.0.1:19080 root@EXIT_SERVER_IP</pre>
@@ -422,7 +577,7 @@ sudo systemctl restart split-tunnel</pre>
           <div class="step-card">
             <div class="step-title"><span class="step-num">۱</span> مخفی‌سازی IP گره‌های اصلی با فایروال پیش از TLS</div>
             <p style="margin:0;color:var(--muted);font-size:14px">
-              در حالت پشت پراکسی یا CDN، می‌توانید با فلگ‌های <code dir="ltr">--upload-front-cidrs</code> و <code dir="ltr">--download-front-cidrs</code> اجازهٔ اتصال TCP را فقط به رنج IPهای پراکسی/CDN بدهید (قبل از شروع TLS اتصال‌های غیرمجاز بسته می‌شوند):
+              در حالت پشت پراکسی یا CDN، با پارامترهای <code dir="ltr">--upload-front-cidrs</code> و <code dir="ltr">--download-front-cidrs</code> رنج IPهای مجاز لبه را ثبت کنید تا اتصالات مستقیم پیش از هندشیک TLS رد شوند:
             </p>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
@@ -430,7 +585,7 @@ sudo systemctl restart split-tunnel</pre>
             </div>
           </div>
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۲</span> تولید خودکار تنظیمات HAProxy برای سرور لبه</div>
+            <div class="step-title"><span class="step-num">۲</span> تولید کانفیگ آمادهٔ HAProxy برای سرور لبه</div>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
               <pre>split-tunnel front-config --listen 0.0.0.0:443 --origin 10.24.0.1:443 > /etc/haproxy/haproxy.cfg
@@ -444,60 +599,60 @@ haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl restart haproxy</pre>
     <!-- Section 3: Technical Architecture Breakdown -->
     <section id="architecture">
       <div class="sec-head">
-        <h2>۳. کالبدشکافی دقیق اجزای داخلی پروژه (اوپن‌سورس با Go)</h2>
-        <p>این مخزن بازنویسی تمیز و کاملاً باز به زبان Go خالص (بدون وابستگی خارجی) است که تمام اجزای زیر را در اختیار شما می‌گذارد:</p>
+        <h2>۳. کالبدشکافی دقیق ماژول‌های پروژه (سورس باز Go)</h2>
+        <p>پیاده‌سازی‌شده با Go خالص (بدون حتی یک کتابخانهٔ خارجی) با تمام مکانیزم‌های زیر:</p>
       </div>
 
       <div class="grid-3">
         <div class="mod-card">
           <span class="mod-tag">relay.go</span>
           <h3>رلهٔ پرسرعت HTTP/2</h3>
-          <p>استفاده از استخر بافر ۳۲ کیلوبایتی بدون تخصیص اضافه، پشتیبانی کامل Full-Duplex، انتقال اختیاری IP واقعی کاربر با <code dir="ltr">X-CP-Tunnel-Client-IP</code> و محدودکنندهٔ جریان <code dir="ltr">MaxStreams</code>.</p>
+          <p>استخر بافر ۳۲ کیلوبایتی برای کپی بدون فشار به رم، پشتیبانی Full-Duplex، انتقال IP واقعی کلاینت با <code dir="ltr">X-CP-Tunnel-Client-IP</code> و محدودیت <code dir="ltr">MaxStreams</code>.</p>
         </div>
         <div class="mod-card">
           <span class="mod-tag">setup.go</span>
-          <h3>معماری رمزنگاری mTLS</h3>
-          <p>صدور خودکار CA داخلی با الگوریتم <strong>ECDSA P-256</strong> و گواهی‌های دو-ساله با شماره سریال ۱۲۸ بیتی برای ارتباط احراز هویت‌شده بین سرور ایران و خارج.</p>
+          <h3>گواهی‌های mTLS اختصاصی</h3>
+          <p>صدور خودکار CA داخلی با الگوریتم <strong>ECDSA P-256</strong> و گواهی‌های دو-ساله (با سریال تصادفی ۱۲۸ بیتی) برای ارتباط رمزنگاری‌شده بین ایران و خارج.</p>
         </div>
         <div class="mod-card">
           <span class="mod-tag">prewarm.go</span>
-          <h3>پیش‌گرم‌سازی و چرخش Backhaul</h3>
-          <p>با <code dir="ltr">BackhaulMaxAgeSeconds</code> اتصال‌های قدیمی بین ایران و خارج را بدون قطع جریان‌های فعلی چرخش می‌دهد و با <code dir="ltr">BackhaulPrewarm</code> (درخواست HEAD) مسیر را از پیش گرم نگه می‌دارد.</p>
+          <h3>چرخش و پیش‌گرم‌سازی Backhaul</h3>
+          <p>چرخش اتصال‌های قدیمی با <code dir="ltr">BackhaulMaxAgeSeconds</code> بدون قطع جریان‌های فعال و گرم نگه داشتن مسیر با درخواست‌های دوره‌ای <code dir="ltr">HEAD</code>.</p>
         </div>
         <div class="mod-card">
           <span class="mod-tag">live_limits.go</span>
-          <h3>جفت‌سازی نشست و کنترل زنده</h3>
-          <p>نظارت زنده روی فایل JSON سیاست آی‌پی (<code dir="ltr">LiveAddressPolicy</code>)، اعمال سقف کاربر هم‌زمان هر IP و مهلت ۲۰ ثانیه‌ای جفت شدن آپلود و دانلود.</p>
+          <h3>کنترل نشست و محدودیت زنده</h3>
+          <p>جفت‌کردن آپلود/دانلود با مهلت ۲۰ ثانیه و بازخوانی زندهٔ فایل سیاست IP (<code dir="ltr">LiveAddressPolicy</code>) جهت کنترل تعداد اتصال هر آی‌پی.</p>
         </div>
         <div class="mod-card">
           <span class="mod-tag">config.go</span>
-          <h3>محافظت Blackhole ضد SSRF</h3>
-          <p>تولید <code dir="ltr">core.json</code> برای Xray با مسدودسازی کامل تمام رنج‌های خصوصی و لوکال (<code dir="ltr">10.0.0.0/8</code>، <code dir="ltr">192.168.0.0/16</code>، <code dir="ltr">169.254.0.0/16</code>، <code dir="ltr">fc00::/7</code>).</p>
+          <h3>قوانین Blackhole ضد SSRF</h3>
+          <p>تولید <code dir="ltr">core.json</code> برای Xray با مسدودسازی تمام رنج‌های شبکهٔ خصوصی و لوکال (<code dir="ltr">10.0.0.0/8</code>، <code dir="ltr">192.168.0.0/16</code>، <code dir="ltr">169.254.0.0/16</code>، <code dir="ltr">fc00::/7</code>).</p>
         </div>
         <div class="mod-card">
           <span class="mod-tag">front.go / edgeconfig.go</span>
-          <h3>فایروال پیش از TLS و HAProxy</h3>
-          <p>بررسی <code dir="ltr">FrontNetworks</code> بلافاصله پس از <code dir="ltr">Accept()</code> TCP و قبل از هندشیک TLS + ژنراتور کانفیگ TCP برای سرورهای لبه.</p>
+          <h3>فیلتر پیش از TLS و HAProxy</h3>
+          <p>چک کردن رنج <code dir="ltr">FrontNetworks</code> بلافاصله روی اتصال TCP پیش از شروع TLS و تولید آمادهٔ کانفیگ TCP برای HAProxy.</p>
         </div>
         <div class="mod-card">
           <span class="mod-tag">dashboard.go</span>
           <h3>داشبورد وب فارسی لوکال</h3>
-          <p>پنل وب سبک فقط روی <code dir="ltr">127.0.0.1:19080</code> برای دیدن آمار آپلود، دانلود، خطاها و ساخت لینک <code dir="ltr">vless://</code> برای کاربران پنل‌ها.</p>
+          <p>نمایش لحظه‌ای حجم آپلود/دانلود، جریان‌های فعال، خطاها و ابزار ساخت لینک <code dir="ltr">vless://</code> برای کاربران پنل‌ها روی <code dir="ltr">127.0.0.1:19080</code>.</p>
         </div>
         <div class="mod-card">
           <span class="mod-tag">bench.go</span>
-          <h3>ابزار تست سرعت کل مسیر</h3>
-          <p>شامل سرور آزمایشی <code dir="ltr">fixture</code> و تست موازی آپلود/دانلود <code dir="ltr">bench</code> با کلاینت SOCKS5 داخلی روی <code dir="ltr">127.0.0.1:10808</code>.</p>
+          <h3>تست سرعت کل مسیر</h3>
+          <p>دارای سرور تست <code dir="ltr">fixture</code> و ابزار <code dir="ltr">bench</code> با کلاینت SOCKS5 داخلی برای سنجش واقعی سرعت آپلود و دانلود.</p>
         </div>
         <div class="mod-card">
           <span class="mod-tag">capacity.go</span>
-          <h3>ظرفیت‌سنجی دقیق لینوکس</h3>
-          <p>خواندن رم میزبان یا کانتینر از <code dir="ltr">/proc/meminfo</code> و cgroups v1/v2 و سقف فایل‌های باز از <code dir="ltr">/proc/self/limits</code> و تنظیم <code dir="ltr">GOMEMLIMIT</code>.</p>
+          <h3>ظرفیت‌سنجی دقیق منابع</h3>
+          <p>خواندن رم میزبان یا کانتینر از <code dir="ltr">/proc/meminfo</code> و cgroups v1/v2، خواندن سقف فایل‌های باز از <code dir="ltr">/proc/self/limits</code> و تنظیم <code dir="ltr">GOMEMLIMIT</code>.</p>
         </div>
       </div>
     </section>
 
-    <!-- Section 4: FAQ / Troubleshooting -->
+    <!-- Section 4: FAQ -->
     <section id="faq">
       <div class="sec-head">
         <h2>۴. عیب‌یابی سریع و پرسش‌های پرتکرار</h2>
@@ -506,7 +661,7 @@ haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl restart haproxy</pre>
       <details open>
         <summary>اتصال برقرار می‌شود ولی بعد از چند کیلوبایت دانلود متوقف می‌شود؛ علت چیست؟</summary>
         <p>
-          در پروفایل VLESS/XHTTP دو فیلد مجزا داریم: <code dir="ltr">Download</code> (آدرس واقعی اتصال دانلود) و <code dir="ltr">DownloadTLSName</code> (نام SNI/گواهی TLS). اگر روی سرور خارج گواهی معتبری که به کلاینت داده می‌شود با <code dir="ltr">--download-name</code> مطابقت نداشته باشد، یا پورت Backhaul (<code dir="ltr">9443</code>) در فایروال سرور خارج برای IP سرور ایران باز نباشد، دانلود بعد از چند کیلوبایت متوقف می‌شود.
+          در پروفایل XHTTP دو مقدار <code dir="ltr">Download</code> (آدرس اتصال دانلود) و <code dir="ltr">DownloadTLSName</code> (نام SNI گواهی TLS) مجزا هستند. مطمئن شوید گواهی نصب‌شده روی سرور خارج دقیقاً با مقدار <code dir="ltr">--download-name</code> یکی است و پورت Backhaul (<code dir="ltr">9443</code>) در فایروال سرور خارج برای IP سرور ایران باز است.
         </p>
       </details>
 
@@ -514,23 +669,23 @@ haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl restart haproxy</pre>
         <summary>چه پورت‌هایی باید در فایروال دو سرور باز باشند؟</summary>
         <p>
           <strong>سرور ایران:</strong> پورت عمومی آپلود (مثلاً <code dir="ltr">443/tcp</code>).<br />
-          <strong>سرور خارج:</strong> پورت عمومی دانلود (مثلاً <code dir="ltr">443/tcp</code>) و پورت خصوصی Backhaul (مثلاً <code dir="ltr">9443/tcp</code> — بهتر است در فایروال فقط برای IP سرور ایران باز شود). پورت‌های <code dir="ltr">19080</code> (داشبورد) و <code dir="ltr">19081</code> (Xray) فقط روی <code dir="ltr">127.0.0.1</code> گوش می‌دهند و نباید باز شوند.
+          <strong>سرور خارج:</strong> پورت عمومی دانلود (<code dir="ltr">443/tcp</code>) و پورت خصوصی Backhaul (<code dir="ltr">9443/tcp</code> — ترجیحاً فقط برای IP سرور ایران). پورت‌های <code dir="ltr">19080</code> و <code dir="ltr">19081</code> فقط روی لوکال (<code dir="ltr">127.0.0.1</code>) گوش می‌دهند.
         </p>
       </details>
 
       <details>
         <summary>چطور وضعیت سرویس‌ها و لاگ خطا را ببینم؟</summary>
         <p>
-          برای مشاهدهٔ وضعیت JSON: <code dir="ltr">sudo split-tunnel status</code><br />
-          برای لاگ لحظه‌ای سرویس رله: <code dir="ltr">journalctl -u split-tunnel -f -n 50</code><br />
-          برای لاگ هستهٔ Xray روی سرور خارج: <code dir="ltr">journalctl -u split-tunnel-core -f -n 50</code>
+          وضعیت JSON گره: <code dir="ltr">sudo split-tunnel status</code><br />
+          لاگ سرویس رله: <code dir="ltr">journalctl -u split-tunnel -f -n 50</code><br />
+          لاگ هستهٔ Xray روی سرور خارج: <code dir="ltr">journalctl -u split-tunnel-core -f -n 50</code>
         </p>
       </details>
 
       <details>
-        <summary>اگر برنامهٔ کلاینت در گوشی فیلد downloadSettings را از لینک حذف کرد چیکار کنم؟</summary>
+        <summary>اگر کلاینت موبایل فیلد downloadSettings را از لینک حذف کرد چیکار کنم؟</summary>
         <p>
-          بعضی کلاینت‌های قدیمی‌تر پارامتر <code dir="ltr">extra</code> داخل لینک <code dir="ltr">vless://</code> را پشتیبانی نمی‌کنند. در این حالت روی سرور خارج دستور <code dir="ltr">sudo split-tunnel user json first-user</code> را بزنید تا خروجی کامل JSON (شامل ورودی SOCKS5 روی <code dir="ltr">127.0.0.1:10808</code>) را تحویل بگیرید و مستقیماً به‌عنوان Custom Xray Config وارد کنید.
+          روی سرور خارج دستور <code dir="ltr">sudo split-tunnel user json first-user</code> را بزنید تا فایل JSON کامل Xray (شامل اینباند SOCKS5 روی <code dir="ltr">127.0.0.1:10808</code>) را بگیرید و به‌صورت پروفایل دستی وارد برنامه کنید.
         </p>
       </details>
     </section>
@@ -539,7 +694,7 @@ haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl restart haproxy</pre>
 
   <footer>
     <div class="container">
-      ساخته‌شده به‌صورت کاملاً اوپن‌سورس (MIT) در مخزن <a href="https://github.com/xemadx/split-tunnel" target="_blank">xemadx/split-tunnel</a>
+      منتشرشده تحت مجوز آزاد MIT · مخزن <a href="https://github.com/xemadx/split-tunnel" target="_blank">xemadx/split-tunnel</a>
     </div>
   </footer>
 
@@ -620,7 +775,11 @@ sudo bash install.sh install ./upload \\
       navigator.clipboard.writeText(text).then(() => {
         const old = btn.textContent;
         btn.textContent = 'کپی شد ✓';
-        setTimeout(() => btn.textContent = old, 1500);
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = old;
+          btn.classList.remove('copied');
+        }, 1500);
       });
     }
   </script>
