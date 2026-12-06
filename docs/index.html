@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Split Tunnel | آموزش خیلی ساده (ELI5) و نصب تک‌خطی VLESS/XHTTP</title>
+  <title>Split Tunnel | آموزش خیلی ساده (ELI5) و سازندهٔ زندهٔ دستورات</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,6 +19,7 @@
       --accent: #34d399;
       --cyan: #38bdf8;
       --amber: #fbbf24;
+      --danger: #f87171;
       --code-bg: #04090b;
       --radius: 18px;
     }
@@ -49,14 +50,14 @@
     /* Nav */
     nav {
       position: sticky; top: 0; z-index: 60;
-      background: rgba(5, 11, 14, 0.82);
+      background: rgba(5, 11, 14, 0.84);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
     .nav-inner {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 16px; padding: 14px 22px; max-width: 1140px; margin: 0 auto; flex-wrap: wrap;
+      gap: 16px; padding: 13px 22px; max-width: 1140px; margin: 0 auto; flex-wrap: wrap;
     }
     .brand {
       display: inline-flex; align-items: center; gap: 10px;
@@ -68,12 +69,20 @@
       background: linear-gradient(135deg, var(--accent), var(--cyan));
       box-shadow: 0 0 16px var(--accent);
     }
-    .nav-links { display: flex; gap: 20px; flex-wrap: wrap; font-size: 14px; }
+    .nav-right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .nav-links { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; }
     .nav-links a { color: var(--muted); font-weight: 500; transition: color .2s; }
     .nav-links a:hover { color: var(--text); text-decoration: none; }
+    .nav-cta {
+      background: rgba(52, 211, 153, 0.14); color: var(--accent);
+      border: 1px solid rgba(52, 211, 153, 0.38); border-radius: 10px;
+      padding: 6px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+      font-family: inherit; transition: all .18s;
+    }
+    .nav-cta:hover { background: rgba(52, 211, 153, 0.25); }
 
     /* Hero */
-    .hero { padding: 60px 0 36px; text-align: center; }
+    .hero { padding: 56px 0 32px; text-align: center; }
     .badge {
       display: inline-flex; align-items: center; gap: 8px;
       background: linear-gradient(135deg, rgba(52,211,153,0.12), rgba(56,189,248,0.10));
@@ -97,7 +106,7 @@
       display: inline-flex; align-items: center; gap: 9px;
       padding: 13px 24px; border-radius: 13px; font-weight: 700; font-size: 15px;
       border: 1px solid transparent; cursor: pointer; font-family: inherit;
-      transition: transform .18s ease;
+      transition: transform .18s ease, box-shadow .18s ease;
     }
     .btn:hover { transform: translateY(-2px); text-decoration: none; }
     .btn-primary {
@@ -106,13 +115,16 @@
     }
     .btn-ghost {
       background: var(--bg-card); color: var(--text);
-      border-color: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.14);
     }
 
     /* Sections */
-    section { padding: 38px 0; }
-    .sec-head { margin-bottom: 22px; }
-    .sec-head h2 { font-size: 26px; margin: 0 0 6px; font-weight: 800; }
+    section { padding: 36px 0; }
+    .sec-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 16px; flex-wrap: wrap; margin-bottom: 20px;
+    }
+    .sec-head h2 { font-size: 25px; margin: 0 0 6px; font-weight: 800; }
     .sec-head p { color: var(--muted); margin: 0; font-size: 15px; }
 
     .card {
@@ -125,7 +137,74 @@
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(255px, 1fr)); gap: 16px; }
 
-    /* ELI5 cards */
+    /* Personalizer Panel */
+    .personalizer {
+      background: linear-gradient(135deg, rgba(13, 35, 39, 0.92), rgba(9, 20, 26, 0.96));
+      border: 1px solid rgba(52, 211, 153, 0.36);
+      border-radius: 20px; padding: 22px 24px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .pers-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap;
+    }
+    .pers-title { display: flex; align-items: center; gap: 12px; }
+    .pers-icon {
+      width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
+      background: linear-gradient(135deg, rgba(52,211,153,0.2), rgba(56,189,248,0.2));
+      border: 1px solid rgba(52,211,153,0.4);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .pers-title h3 { margin: 0; font-size: 18px; font-weight: 800; }
+    .pers-title p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+    .pers-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .status-chip {
+      font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .status-chip.demo {
+      background: rgba(251, 191, 36, 0.14); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.35);
+    }
+    .status-chip.live {
+      background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+    .btn-sm {
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+      color: var(--text); cursor: pointer; font-family: inherit; transition: all .15s;
+    }
+    .btn-sm:hover { border-color: var(--cyan); background: rgba(56,189,248,0.12); }
+    .btn-sm.accent {
+      background: linear-gradient(135deg, #34d399, #06b6d4); color: #041914; border-color: transparent;
+    }
+    .pers-body { margin-top: 18px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .pers-body.collapsed { display: none; }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .field label {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.8px; color: var(--muted); margin-bottom: 6px; font-weight: 600;
+    }
+    .field label small { color: #67838a; font-weight: 500; font-size: 11.5px; }
+    .field input {
+      width: 100%; padding: 11px 13px; border-radius: 11px;
+      border: 1px solid rgba(255,255,255,0.11); background: var(--code-bg);
+      color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 13.5px;
+      outline: none; direction: ltr; transition: border-color .18s, box-shadow .18s;
+    }
+    .field input::placeholder { color: #476268; }
+    .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.16); }
+    .field input.filled { border-color: rgba(52, 211, 153, 0.45); }
+
+    .pers-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap; margin-top: 14px; font-size: 12.5px; color: var(--muted);
+    }
+
+    /* ELI5 */
     .eli5-card {
       background: var(--bg-card); border-radius: 18px; padding: 22px;
       border: 1px solid rgba(255,255,255,0.08);
@@ -143,26 +222,35 @@
     .g-item strong { display: block; color: var(--cyan); font-size: 14px; margin-bottom: 3px; }
     .g-item span { font-size: 13.5px; color: var(--muted); }
 
-    /* Server Split Boxes (Exit vs Iran) */
+    /* Server Split Boxes */
     .server-box {
       border-radius: 18px; padding: 22px; background: var(--bg-card);
-      border: 1px solid rgba(255,255,255,0.1); position: relative;
+      border: 1px solid rgba(255,255,255,0.1); margin-bottom: 16px;
     }
     .server-box.exit { border-color: rgba(56, 189, 248, 0.45); background: linear-gradient(180deg, rgba(14,35,48,0.88), rgba(10,20,25,0.92)); }
     .server-box.iran { border-color: rgba(52, 211, 153, 0.45); background: linear-gradient(180deg, rgba(13,40,33,0.88), rgba(10,22,20,0.92)); }
-    .server-box.bridge { border-color: rgba(251, 191, 36, 0.40); background: linear-gradient(180deg, rgba(40,32,14,0.65), rgba(14,20,22,0.9)); margin: 16px 0; }
+    .server-box.bridge { border-color: rgba(251, 191, 36, 0.40); background: linear-gradient(180deg, rgba(40,32,14,0.65), rgba(14,20,22,0.9)); }
+    .srv-top {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap; margin-bottom: 10px;
+    }
     .srv-badge {
       display: inline-flex; align-items: center; gap: 8px;
-      font-size: 13px; font-weight: 800; padding: 5px 13px; border-radius: 999px; margin-bottom: 12px;
+      font-size: 13px; font-weight: 800; padding: 5px 13px; border-radius: 999px;
     }
     .srv-badge.exit { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
     .srv-badge.iran { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.35); }
     .srv-badge.bridge { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251,191,36,0.35); }
-    .checklist { margin: 10px 0 0; padding-right: 18px; color: var(--muted); font-size: 14px; }
+    .checklist { margin: 12px 0 0; padding-right: 18px; color: var(--muted); font-size: 14px; }
     .checklist li { margin-bottom: 6px; }
     .checklist strong { color: var(--text); }
+    .answer-pill {
+      display: inline-block; background: rgba(52,211,153,0.14); color: #a7f3d0;
+      border: 1px solid rgba(52,211,153,0.3); border-radius: 7px;
+      padding: 1px 8px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; direction: ltr;
+    }
 
-    /* Diagram Container */
+    /* Diagram */
     .diagram-box {
       background: radial-gradient(circle at 50% 45%, rgba(16, 48, 52, 0.45), rgba(5, 11, 14, 0.95));
       border: 1px solid rgba(56, 189, 248, 0.22);
@@ -183,7 +271,7 @@
     .code-wrap {
       position: relative; background: var(--code-bg);
       border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 12px; padding: 14px 16px 14px 86px; direction: ltr; text-align: left;
+      border-radius: 12px; padding: 14px 16px 14px 88px; direction: ltr; text-align: left;
       overflow-x: auto; margin-top: 10px;
     }
     .code-wrap pre {
@@ -199,20 +287,7 @@
     .copy-btn:hover { background: rgba(52, 211, 153, 0.25); }
     .copy-btn.copied { background: var(--accent); color: #041c15; border-color: var(--accent); }
 
-    /* Builder Form & Tabs */
-    .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px; margin-bottom: 20px;
-    }
-    .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    .field input {
-      width: 100%; padding: 12px 14px; border-radius: 11px;
-      border: 1px solid rgba(255,255,255,0.1); background: var(--code-bg);
-      color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 13.5px;
-      outline: none; direction: ltr;
-    }
-    .field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.15); }
-
+    /* Tabs */
     .tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
     .tab-btn {
       background: var(--bg-soft); color: var(--muted); border: 1px solid rgba(255,255,255,0.08);
@@ -292,49 +367,118 @@
   <nav>
     <div class="nav-inner">
       <div class="brand"><span class="brand-dot"></span> SPLIT-TUNNEL</div>
-      <div class="nav-links">
-        <a href="#eli5">توضیح ساده (ELI5)</a>
-        <a href="#one-line">نصب تک‌خطی</a>
-        <a href="#builder">تنظیم دستی و پنل</a>
-        <a href="#menu-guide">منوی برنامه</a>
-        <a href="#architecture">کالبدشکافی</a>
-        <a href="https://github.com/xemadx/split-tunnel" target="_blank">GitHub ↗</a>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="#personalize">شخصی‌سازی</a>
+          <a href="#eli5">توضیح ساده</a>
+          <a href="#one-line">نصب تک‌خطی</a>
+          <a href="#builder">پنل و دستی</a>
+          <a href="#menu-guide">منوی برنامه</a>
+          <a href="https://github.com/xemadx/split-tunnel" target="_blank">GitHub ↗</a>
+        </div>
+        <button class="nav-cta" onclick="openPersonalizer()">✏️ وارد کردن دامنه و IP خودم</button>
       </div>
     </div>
   </nav>
 
   <header class="hero container">
     <div class="badge"><span class="badge-pulse"></span> کاملاً اوپن‌سورس (MIT) · Go خالص · نصب تک‌خطی روی اوبونتو</div>
-    <h1>تانل یک‌طرفه VLESS / XHTTP<br />ساده، شفاف و قدم‌به‌قدم</h1>
+    <h1>تانل یک‌طرفه VLESS / XHTTP<br />ساده، شفاف و کاملاً شخصی‌سازی‌شده</h1>
     <p>
-      اینجا بدون هیچ اصطلاح پیچیده‌ای دقیق می‌بینی که این تانل چیکار می‌کند و دقیقاً <strong>چه ۱ خطی روی سرور خارج</strong> و <strong>چه ۱ خطی روی سرور ایران</strong> باید بزنی.
+      دامنه و آی‌پی سرورهای خودت را وارد کن تا <strong>همهٔ دستوراتِ کل صفحه در لحظه با اطلاعات واقعی خودت ساخته شوند</strong> — فقط کپی کن و روی سرور بزن، بدون هیچ ادیت دستی!
     </p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#one-line">نصب تک‌خطی روی ۲ سرور اوبونتو</a>
-      <a class="btn btn-ghost" href="#eli5">اول ساده بفهمم چیه (ELI5)</a>
+      <button class="btn btn-primary" onclick="openPersonalizer()">✏️ شخصی‌سازی با دامنه و IP خودم</button>
+      <a class="btn btn-ghost" href="#one-line">رفتن به دستورات نصب</a>
     </div>
   </header>
 
   <main class="container">
 
+    <!-- Live Personalizer Panel -->
+    <section id="personalize" style="padding-top: 10px;">
+      <div class="personalizer">
+        <div class="pers-head">
+          <div class="pers-title">
+            <div class="pers-icon">🎛️</div>
+            <div>
+              <h3>شخصی‌سازی فوری تمام دستورات با اطلاعات سرورهای خودت</h3>
+              <p>هر جا بنویسی، تمام دستورات <code dir="ltr">scp</code>، <code dir="ltr">ssh</code>، <code dir="ltr">certbot</code>، نصب و پنل در لحظه آپدیت می‌شوند.</p>
+            </div>
+          </div>
+          <div class="pers-actions">
+            <span id="pers-status" class="status-chip demo">● مقادیر نمونه فعال است</span>
+            <button id="toggle-pers-btn" class="btn-sm accent" onclick="togglePersonalizer()">بستن / باز کردن فرم</button>
+            <button class="btn-sm" onclick="resetPersonalizer()">بازگردانی نمونه</button>
+          </div>
+        </div>
+
+        <div id="pers-body" class="pers-body">
+          <div class="form-grid">
+            <div class="field">
+              <label>آی‌پی سرور ایران <small>(برای دستور scp)</small></label>
+              <input id="p-iran-ip" placeholder="مثلاً 185.10.20.30" />
+            </div>
+            <div class="field">
+              <label>آی‌پی سرور خارج <small>(برای دستور ssh داشبورد)</small></label>
+              <input id="p-exit-ip" placeholder="مثلاً 49.12.34.56" />
+            </div>
+            <div class="field">
+              <label>نام کاربری SSH <small>(معمولاً root یا ubuntu)</small></label>
+              <input id="p-ssh-user" placeholder="root" />
+            </div>
+            <div class="field">
+              <label>دامنه و پورت ایران (Upload)</label>
+              <input id="p-up" placeholder="up.example.org:443" />
+            </div>
+            <div class="field">
+              <label>دامنه و پورت خارج (Download)</label>
+              <input id="p-down" placeholder="down.example.org:443" />
+            </div>
+            <div class="field">
+              <label>نام گواهی TLS دانلود <small>(خالی = خودکار)</small></label>
+              <input id="p-tls" placeholder="down.example.org" />
+            </div>
+            <div class="field">
+              <label>آدرس و پورت Backhaul <small>(پیش‌فرض 9443)</small></label>
+              <input id="p-bh" placeholder="down.example.org:9443" />
+            </div>
+            <div class="field">
+              <label>مسیر و پورت پنل (اختیاری) <small>(برای 3x-ui / NX)</small></label>
+              <div style="display:grid; grid-template-columns: 1.4fr 1fr; gap:8px; direction:ltr;">
+                <input id="p-panel-path" placeholder="/connect/shop" />
+                <input id="p-panel-port" placeholder="19101" />
+              </div>
+            </div>
+          </div>
+          <div class="pers-footer">
+            <span>💾 مقادیرت به‌صورت خودکار در همین مرورگر ذخیره می‌شوند (روی سرور ارسال نمی‌شوند).</span>
+            <a href="#one-line" style="font-weight:700">مشاهدهٔ دستورات آماده‌شده ↓</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Section 1: ELI5 -->
     <section id="eli5">
       <div class="sec-head">
-        <h2>۱. به زبان خیلی ساده (ELI5): اصلاً این تانل چیکار می‌کنه؟</h2>
-        <p>فکر کن می‌خواهی یک فیلم ۱ گیگابایتی دانلود کنی. ببین فرق تانل معمولی با Split Tunnel چیه:</p>
+        <div>
+          <h2>۱. به زبان خیلی ساده (ELI5): اصلاً این تانل چیکار می‌کنه؟</h2>
+          <p>فکر کن می‌خواهی یک فیلم ۱ گیگابایتی دانلود کنی. فرق تانل معمولی با Split Tunnel خیلی ساده است:</p>
+        </div>
       </div>
 
       <div class="grid-2">
         <div class="eli5-card" style="border-color: rgba(248,113,113,0.3);">
           <h3>🐢 تانل معمولی (دو-طرفه)</h3>
           <p>
-            در تانل معمولی، هم دستورهای کوچک تو (آپلود) و هم کل فیلم ۱ گیگابایتی (دانلود) <strong>از سرور ایران رد می‌شوند</strong>. نتیجه؟ ترافیک سرور ایران خیلی زود تمام می‌شود، سرعت پایین می‌آید و سرور ایران زیر بار سنگین می‌رود.
+            در تانل معمولی، هم دستورهای کوچک تو (آپلود) و هم کل فیلم ۱ گیگابایتی (دانلود) <strong>از سرور ایران رد می‌شوند</strong>. نتیجه؟ حجم سرور ایران ۲ برابر مصرف می‌شود و سرعت افت می‌کند.
           </p>
         </div>
         <div class="eli5-card" style="border-color: rgba(52,211,153,0.4);">
           <h3>⚡ تانل Split Tunnel (تفکیک آپلود و دانلود)</h3>
           <p>
-            اینجا کارها تقسیم شده: <strong>سرور ایران</strong> فقط کلیک‌ها و درخواست‌های کوچک تو (آپلود) را می‌گیرد و از یک تونل رمزنگاری‌شده می‌فرستد به <strong>سرور خارج</strong>؛ اما فیلم ۱ گیگابایتی (دانلود) <strong>مستقیماً از سرور خارج</strong> می‌آید توی گوشی تو!
+            اینجا کارها تقسیم شده: <strong>سرور ایران</strong> فقط کلیک‌ها و درخواست‌های کوچک تو (آپلود) را از تونل رمزنگاری‌شده می‌فرستد به <strong>سرور خارج</strong>؛ اما فیلم ۱ گیگابایتی (دانلود) <strong>مستقیماً از سرور خارج</strong> می‌آید توی گوشی تو!
           </p>
         </div>
       </div>
@@ -350,11 +494,11 @@
         </div>
         <div class="g-item">
           <strong>🔒 تونل داخلی (Backhaul :9443)</strong>
-          <span>یک مسیر خصوصی و رمزنگاری‌شده (HTTP/2 + mTLS) که فقط دو سرور خودت با گواهی ۲ ساله به هم وصل می‌شوند.</span>
+          <span>مسیر خصوصی رمزنگاری‌شده (HTTP/2 + mTLS) که فقط دو سرور خودت با گواهی ۲ ساله به هم وصل می‌شوند.</span>
         </div>
         <div class="g-item">
           <strong>📊 داشبورد فارسی (:19080)</strong>
-          <span>یک صفحهٔ وب قشنگ که فقط از طریق تونل SSH روی مرورگر خودت باز می‌شود و آمار و ساخت لینک را نشان می‌دهد.</span>
+          <span>صفحهٔ وب فارسی برای آمار لحظه‌ای و ساخت لینک؛ فقط از طریق SSH خودت باز می‌شود.</span>
         </div>
       </div>
 
@@ -389,7 +533,7 @@
 
           <rect x="368" y="34" width="224" height="172" rx="18" fill="#0b211e" stroke="#34d399" stroke-width="1.6" />
           <text x="480" y="65" fill="#34d399" font-size="16" font-weight="800" text-anchor="middle">سرور ایران (آپلود)</text>
-          <text x="480" y="88" fill="#94b0b7" font-size="12" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">up.example.org:443</text>
+          <text id="svg-up" x="480" y="88" fill="#94b0b7" font-size="12" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">up.example.org:443</text>
           <rect x="388" y="102" width="184" height="32" rx="8" fill="#102c27" stroke="#22574d" />
           <text x="480" y="122" fill="#d1fae5" font-size="12" font-weight="600" text-anchor="middle">فقط رلهٔ split-tunnel</text>
           <text x="480" y="156" fill="#94b0b7" font-size="11.5" text-anchor="middle">بدون نیاز به نصب Xray</text>
@@ -397,10 +541,10 @@
 
           <rect x="724" y="34" width="216" height="318" rx="18" fill="#0b1d28" stroke="#38bdf8" stroke-width="1.6" />
           <text x="832" y="65" fill="#38bdf8" font-size="16" font-weight="800" text-anchor="middle">سرور خارج (خروجی)</text>
-          <text x="832" y="88" fill="#94b0b7" font-size="12" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">down.example.org:443</text>
+          <text id="svg-down" x="832" y="88" fill="#94b0b7" font-size="12" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">down.example.org:443</text>
           <rect x="742" y="106" width="180" height="44" rx="10" fill="#102a37" stroke="#2a607a" />
           <text x="832" y="126" fill="#e8f3f0" font-size="12" font-weight="700" text-anchor="middle">ورودی Backhaul</text>
-          <text x="832" y="142" fill="#94b0b7" font-size="10.8" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">:9443 (HTTP/2 + mTLS)</text>
+          <text id="svg-bh" x="832" y="142" fill="#94b0b7" font-size="10.8" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">:9443 (HTTP/2 + mTLS)</text>
           <rect x="742" y="170" width="180" height="54" rx="10" fill="#102a37" stroke="#38bdf8" stroke-width="1.2" />
           <text x="832" y="193" fill="#38bdf8" font-size="12.5" font-weight="700" text-anchor="middle">هسته Xray / پنل 3x-ui</text>
           <text x="832" y="212" fill="#94b0b7" font-size="10.8" text-anchor="middle" direction="ltr" font-family="JetBrains Mono">127.0.0.1:19081</text>
@@ -441,53 +585,64 @@
     <!-- Section 2: 1-Line Foolproof Guide -->
     <section id="one-line">
       <div class="sec-head">
-        <h2>۲. دقیقاً روی هر سرور چی بزنم؟ (روش تک‌خطی و بی‌دردسر)</h2>
-        <p>قبل از شروع فقط ۲ تا ساب‌دامین بساز: یکی روی IP سرور ایران (مثلاً <code dir="ltr">up.domain.com</code>) و یکی روی IP سرور خارج (مثلاً <code dir="ltr">down.domain.com</code>) با پروکسیِ خاموش (DNS Only).</p>
+        <div>
+          <h2>۲. دقیقاً روی هر سرور چی بزنم؟ (روش تک‌خطی)</h2>
+          <p>تمام مقادیر پایین بر اساس فرم شخصی‌سازی بالای صفحه به‌صورت زنده پر شده‌اند.</p>
+        </div>
+        <button class="btn-sm accent" onclick="openPersonalizer()">✏️ تغییر دامنه و IP در دستورات پایین</button>
       </div>
 
       <div class="server-box exit">
-        <span class="srv-badge exit">قدم ۱ · فقط روی سرور خارج (Ubuntu)</span>
+        <div class="srv-top">
+          <span class="srv-badge exit">قدم ۱ · فقط روی سرور خارج (Ubuntu)</span>
+          <span class="ready-tag status-chip demo"></span>
+        </div>
         <p style="margin:0 0 8px; color:var(--muted); font-size:14.5px">
-          وارد ترمینال <strong>سرور خارج</strong> شو و دقیقاً این <strong>یک دستور</strong> را بزن (همه‌چیز را خودش می‌پرسد، گواهی SSL می‌گیرد، Xray نصب می‌کند و لینک اولین کاربر را می‌سازد):
+          وارد ترمینال <strong>سرور خارج</strong> شو و این <strong>یک دستور</strong> را بزن:
         </p>
         <div class="code-wrap">
           <button class="copy-btn" onclick="copyCode(this)">کپی</button>
           <pre>curl -fsSL https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh -o install.sh && sudo bash install.sh</pre>
         </div>
         <ul class="checklist">
-          <li>وقتی پرسید کدام سرور است، عدد <strong><code dir="ltr">1</code></strong> (Foreign Server) را بزن.</li>
-          <li>آدرس دامنهٔ ایران (مثلاً <code dir="ltr">up.domain.com:443</code>) و دامنهٔ خارج (مثلاً <code dir="ltr">down.domain.com:443</code>) را وارد کن.</li>
-          <li>برای پورت Backhaul فقط <strong>Enter</strong> بزن (پیش‌فرض <code dir="ltr">9443</code>).</li>
-          <li>اگر گواهی SSL نداری، عدد <strong><code dir="ltr">1</code></strong> را بزن تا خودش با Certbot بگیرد (پورت <code dir="ltr">80</code> آزاد باشد).</li>
-          <li><strong>فایروال سرور خارج:</strong> پورت‌های <code dir="ltr">443/tcp</code> و <code dir="ltr">9443/tcp</code> را باز کن.</li>
+          <li>وقتی پرسید کدام سرور است، عدد <span class="answer-pill">1</span> را بزن.</li>
+          <li>برای دامنهٔ ایران بزن: <span id="ans-up" class="answer-pill">up.example.org:443</span></li>
+          <li>برای دامنهٔ خارج بزن: <span id="ans-down" class="answer-pill">down.example.org:443</span></li>
+          <li>برای Backhaul بزن: <span id="ans-bh" class="answer-pill">down.example.org:9443</span></li>
+          <li>اگر SSL نداری، عدد <span class="answer-pill">1</span> را بزن تا با Certbot بگیرد (پورت <code dir="ltr">80</code> آزاد باشد) و در فایروال پورت‌های <code dir="ltr">443/tcp</code> و <span id="ans-bh-port" class="answer-pill">9443/tcp</span> را باز کن.</li>
         </ul>
       </div>
 
       <div class="server-box bridge">
-        <span class="srv-badge bridge">قدم ۲ · انتقال پوشهٔ upload به سرور ایران (فقط ۱ دستور کپی)</span>
+        <div class="srv-top">
+          <span class="srv-badge bridge">قدم ۲ · کپی پوشهٔ upload به سرور ایران (فقط ۱ دستور شخصی‌سازی‌شده)</span>
+          <span class="ready-tag status-chip demo"></span>
+        </div>
         <p style="margin:0 0 8px; color:var(--muted); font-size:14.5px">
-          همان‌جا روی <strong>سرور خارج</strong> این دستور را بزن تا پوشهٔ کلید خصوصیِ ایران (<code dir="ltr">cp-deployment/upload</code>) کپی شود به سرور ایران (آی‌پی سرور ایران را جایگزین کن):
+          همان‌جا روی <strong>سرور خارج</strong> این دستور آماده را کپی کن و بزن (با آی‌پی و یوزر خودت پر شده):
         </p>
         <div class="code-wrap">
           <button class="copy-btn" onclick="copyCode(this)">کپی</button>
-          <pre>scp -r cp-deployment/upload root@YOUR_IRAN_IP:/root/upload</pre>
+          <pre id="cmd-scp"></pre>
         </div>
       </div>
 
       <div class="server-box iran">
-        <span class="srv-badge iran">قدم ۳ · فقط روی سرور ایران (Ubuntu)</span>
+        <div class="srv-top">
+          <span class="srv-badge iran">قدم ۳ · فقط روی سرور ایران (Ubuntu)</span>
+          <span class="ready-tag status-chip demo"></span>
+        </div>
         <p style="margin:0 0 8px; color:var(--muted); font-size:14.5px">
-          حالا وارد ترمینال <strong>سرور ایران</strong> شو و دقیقاً همان <strong>یک دستور</strong> را بزن:
+          حالا وارد ترمینال <strong>سرور ایران</strong> شو و همین <strong>یک دستور</strong> را بزن:
         </p>
         <div class="code-wrap">
           <button class="copy-btn" onclick="copyCode(this)">کپی</button>
           <pre>curl -fsSL https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh -o install.sh && sudo bash install.sh</pre>
         </div>
         <ul class="checklist">
-          <li>وقتی پرسید کدام سرور است، عدد <strong><code dir="ltr">2</code></strong> (Iran Server) را بزن.</li>
-          <li>مسیر پوشهٔ <code dir="ltr">upload</code> را خودش پیدا می‌کند (<code dir="ltr">/root/upload</code>) — فقط <strong>Enter</strong> بزن!</li>
-          <li>اگر گواهی SSL نداری، عدد <strong><code dir="ltr">1</code></strong> را بزن تا با Certbot بگیرد و بلافاصله سرویس ایران بالا می‌آید.</li>
-          <li><strong>فایروال سرور ایران:</strong> پورت <code dir="ltr">443/tcp</code> را باز کن.</li>
+          <li>وقتی پرسید کدام سرور است، عدد <span class="answer-pill">2</span> را بزن.</li>
+          <li>مسیر پوشهٔ <code dir="ltr">upload</code> را خودش روی <span class="answer-pill">/root/upload</span> پیدا می‌کند — فقط <strong>Enter</strong> بزن!</li>
+          <li>عدد <span class="answer-pill">1</span> را بزن تا گواهی SSL دامنهٔ <span id="ans-up-host" class="answer-pill">up.example.org</span> گرفته شود و در فایروال پورت <code dir="ltr">443/tcp</code> را باز کن.</li>
         </ul>
       </div>
     </section>
@@ -495,62 +650,38 @@
     <!-- Section 3: Interactive Manual Builder & Panel Guide -->
     <section id="builder">
       <div class="sec-head">
-        <h2>۳. سازندهٔ دستورات دستی، اتصال به پنل (3x-ui) و حالت کلودفلر/HAProxy</h2>
-        <p>اگر نمی‌خواهی از ویزارد خودکار استفاده کنی یا می‌خواهی به پنل <strong>3x-ui / NX</strong> وصل شوی، آدرس‌هایت را بنویس:</p>
+        <div>
+          <h2>۳. دستورات آماده برای اتصال به پنل (3x-ui / NX)، نصب دستی و HAProxy</h2>
+          <p>تمام دستورات این تب‌ها هم مستقیماً با مقادیر شخصی‌سازی‌شدهٔ خودت آپدیت می‌شوند.</p>
+        </div>
+        <button class="btn-sm" onclick="openPersonalizer()">✏️ ویرایش مقادیر</button>
       </div>
 
       <div class="card">
-        <div class="form-grid">
-          <div class="field">
-            <label>دامنه و پورت سرور ایران (Upload)</label>
-            <input id="f-up" value="up.example.org:443" />
-          </div>
-          <div class="field">
-            <label>دامنه و پورت دانلود سرور خارج (Download)</label>
-            <input id="f-down" value="down.example.org:443" />
-          </div>
-          <div class="field">
-            <label>نام روی گواهی TLS دانلود (معمولاً دامنهٔ دانلود)</label>
-            <input id="f-tls" value="down.example.org" />
-          </div>
-          <div class="field">
-            <label>آدرس و پورت Backhaul بین دو سرور</label>
-            <input id="f-bh" value="down.example.org:9443" />
-          </div>
-        </div>
-
         <div class="tabs">
           <button class="tab-btn active" data-tab="t-panel">اتصال به پنل (3x-ui / NX)</button>
-          <button class="tab-btn" data-tab="t-manual">دستورات دستی تک‌به‌تک</button>
+          <button class="tab-btn" data-tab="t-manual">دستورات دستی کامل (بدون ویزارد)</button>
           <button class="tab-btn" data-tab="t-edge">حالت پشت پراکسی (HAProxy / CDN)</button>
         </div>
 
         <div id="t-panel" class="tab-panel active">
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۱</span> ساخت اینباند داخل پنل (فقط روی سرور خارج)</div>
-            <p style="margin:0;color:var(--muted);font-size:14px">
-              در پنل <strong>3x-ui</strong> یا <strong>NX</strong> یک اینباند جدید بساز با این مشخصات دقیق: پروتکل <strong>VLESS</strong>، شبکه <strong>XHTTP</strong>، آدرس Listen برابر <code dir="ltr">127.0.0.1</code>، پورت مثلاً <code dir="ltr">19101</code>، مسیر <code dir="ltr">/connect/shop</code>، حالت <code dir="ltr">auto</code> و <strong>TLS کاملاً خاموش</strong>.
-            </p>
+            <div class="step-title"><span class="step-num">۱</span> ساخت اینباند محلی داخل پنل (فقط روی سرور خارج)</div>
+            <p id="panel-desc" style="margin:0;color:var(--muted);font-size:14px"></p>
           </div>
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۲</span> ثبت مسیر پنل روی هر دو سرور</div>
+            <div class="step-title"><span class="step-num">۲</span> ثبت مسیر پنل روی هر دو سرور (آمادهٔ کپی)</div>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
-              <pre># روی سرور خارج بزن:
-sudo split-tunnel panel add /connect/shop 127.0.0.1:19101
-sudo systemctl restart split-tunnel
-
-# روی سرور ایران بزن:
-sudo split-tunnel panel add /connect/shop -
-sudo systemctl restart split-tunnel</pre>
+              <pre id="cmd-panel"></pre>
             </div>
           </div>
           <div class="step-card">
             <div class="step-title"><span class="step-num">۳</span> باز کردن داشبورد فارسی و گرفتن لینک کاربر پنل</div>
-            <p style="margin:0;color:var(--muted);font-size:14px">از کامپیوتر خودت این دستور را بزن، بعد <code dir="ltr">http://127.0.0.1:19080</code> را در مرورگر باز کن و UUID کاربر پنلت را بده:</p>
+            <p style="margin:0;color:var(--muted);font-size:14px">از کامپیوتر خودت این دستور را بزن، بعد در مرورگر <code dir="ltr">http://127.0.0.1:19080</code> را باز کن و UUID کاربر پنل را وارد کن:</p>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
-              <pre>ssh -N -L 19080:127.0.0.1:19080 root@YOUR_EXIT_IP</pre>
+              <pre id="cmd-ssh-dash"></pre>
             </div>
           </div>
         </div>
@@ -571,7 +702,7 @@ sudo systemctl restart split-tunnel</pre>
             </div>
           </div>
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۳</span> نصب روی سرور ایران (پس از کپی کردن پوشهٔ <code dir="ltr">upload</code>)</div>
+            <div class="step-title"><span class="step-num">۳</span> کپی پوشه و نصب روی سرور ایران</div>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
               <pre id="cmd-upload"></pre>
@@ -580,19 +711,36 @@ sudo systemctl restart split-tunnel</pre>
         </div>
 
         <div id="t-edge" class="tab-panel">
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="field">
+              <label>رنج IP مجاز پراکسی ایران (CIDR)</label>
+              <input id="p-up-cidr" placeholder="192.0.2.12/32" />
+            </div>
+            <div class="field">
+              <label>رنج IP مجاز پراکسی خارج (CIDR)</label>
+              <input id="p-down-cidr" placeholder="198.51.100.18/32" />
+            </div>
+            <div class="field">
+              <label>آدرس خصوصی Backhaul</label>
+              <input id="p-priv-bh" placeholder="10.24.0.2:9443" />
+            </div>
+            <div class="field">
+              <label>آدرس Origin سرور اصلی در HAProxy</label>
+              <input id="p-ha-origin" placeholder="10.24.0.1:443" />
+            </div>
+          </div>
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۱</span> محدود کردن ورودی فقط به رنج IP پراکسی یا کلودفلر</div>
+            <div class="step-title"><span class="step-num">۱</span> ساخت پروفایل با فیلتر IP پیش از TLS</div>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
               <pre id="cmd-fronted"></pre>
             </div>
           </div>
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۲</span> ساخت کانفیگ HAProxy برای سرور لبه</div>
+            <div class="step-title"><span class="step-num">۲</span> تولید کانفیگ آمادهٔ HAProxy روی سرور لبه</div>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
-              <pre>split-tunnel front-config --listen 0.0.0.0:443 --origin 10.24.0.1:443 > /etc/haproxy/haproxy.cfg
-haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl restart haproxy</pre>
+              <pre id="cmd-haproxy"></pre>
             </div>
           </div>
         </div>
@@ -602,8 +750,10 @@ haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl restart haproxy</pre>
     <!-- Section 4: Console Menu Guide -->
     <section id="menu-guide">
       <div class="sec-head">
-        <h2>۴. منوی مدیریتی برنامه بعد از نصب (`sudo split-tunnel`)</h2>
-        <p>بعد از نصب روی هر سرور، با زدن دستور <code dir="ltr">sudo split-tunnel</code> این منوی تمیز و دقیق برایت باز می‌شود:</p>
+        <div>
+          <h2>۴. منوی مدیریتی برنامه بعد از نصب (<code dir="ltr">sudo split-tunnel</code>)</h2>
+          <p>بعد از نصب روی هر سرور، با زدن این دستور منوی زیر برایت باز می‌شود:</p>
+        </div>
       </div>
 
       <div class="grid-2">
@@ -632,14 +782,14 @@ Select: _</div>
 
         <div class="card">
           <ul class="checklist" style="margin-top:0">
-            <li><strong>گزینهٔ [1] Create node pair:</strong> ساخت دستی جفت پوشهٔ تنظیمات <code dir="ltr">upload/</code> و <code dir="ltr">exit/</code>.</li>
-            <li><strong>گزینهٔ [2] Node status:</strong> نمایش آمار لحظه‌ای گره (جریان فعال، حجم آپلود/دانلود، خطاها).</li>
-            <li><strong>گزینهٔ [3] List users:</strong> لیست تمام کاربران و UUIDها (فقط روی سرور خارج).</li>
-            <li><strong>گزینهٔ [4] Get user link:</strong> گرفتن لینک <code dir="ltr">vless://</code> آماده برای کلاینت (فقط سرور خارج).</li>
-            <li><strong>گزینهٔ [5] Add user:</strong> ساخت کاربر جدید (بعدش <code dir="ltr">sudo systemctl restart split-tunnel-core</code> بزن).</li>
-            <li><strong>گزینهٔ [6] Remove user:</strong> حذف کاربر از <code dir="ltr">core.json</code> (همراه با ریستارت هسته).</li>
-            <li><strong>گزینهٔ [7] Host capacity:</strong> نمایش رم، CPU، سقف فایل‌ها و استخرهای HTTP/2 سرور.</li>
-            <li><strong>گزینهٔ [8] Connect a panel inbound:</strong> وصل کردن مسیر پنل (<code dir="ltr">/connect/...</code>).</li>
+            <li><strong>[1] Create node pair:</strong> ساخت دستی جفت پوشهٔ تنظیمات <code dir="ltr">upload/</code> و <code dir="ltr">exit/</code>.</li>
+            <li><strong>[2] Node status:</strong> آمار لحظه‌ای گره (جریان فعال، حجم آپلود/دانلود، خطاها).</li>
+            <li><strong>[3] List users:</strong> لیست تمام کاربران و UUIDها (فقط سرور خارج).</li>
+            <li><strong>[4] Get user link:</strong> گرفتن لینک <code dir="ltr">vless://</code> آماده برای کلاینت (فقط سرور خارج).</li>
+            <li><strong>[5] Add user:</strong> ساخت کاربر جدید (بعدش <code dir="ltr">sudo systemctl restart split-tunnel-core</code> بزن).</li>
+            <li><strong>[6] Remove user:</strong> حذف کاربر از <code dir="ltr">core.json</code> (همراه با ریستارت هسته).</li>
+            <li><strong>[7] Host capacity:</strong> نمایش رم، CPU، سقف فایل‌ها و استخرهای HTTP/2 سرور.</li>
+            <li><strong>[8] Connect a panel inbound:</strong> وصل کردن مسیر پنل (<code dir="ltr">/connect/...</code>).</li>
           </ul>
         </div>
       </div>
@@ -648,7 +798,7 @@ Select: _</div>
     <!-- Section 5: Architecture & FAQ -->
     <section id="architecture">
       <div class="sec-head">
-        <h2>۵. کالبدشکافی ماژول‌ها و عیب‌یابی سریع</h2>
+        <div><h2>۵. کالبدشکافی ماژول‌ها و عیب‌یابی سریع</h2></div>
       </div>
 
       <div class="grid-3" style="margin-bottom: 24px;">
@@ -660,7 +810,7 @@ Select: _</div>
         <div class="mod-card">
           <span class="mod-tag">setup.go + config.go</span>
           <h3>گواهی ECDSA و ضد SSRF</h3>
-          <p>صدور گواهی‌های مخابراتی mTLS دو-ساله بین دو سرور + مسدودسازی خودکار رنج‌های خصوصی در <code dir="ltr">core.json</code> با <code dir="ltr">blackhole</code>.</p>
+          <p>صدور گواهی‌های mTLS دو-ساله بین دو سرور + مسدودسازی خودکار رنج‌های خصوصی در <code dir="ltr">core.json</code> با <code dir="ltr">blackhole</code>.</p>
         </div>
         <div class="mod-card">
           <span class="mod-tag">live_limits.go + prewarm.go</span>
@@ -671,10 +821,10 @@ Select: _</div>
 
       <details open>
         <summary>اگر وصل می‌شود ولی بعد از چند کیلوبایت قطع می‌شود چیکار کنم؟</summary>
-        <p>مطمئن شو پورت <code dir="ltr">9443/tcp</code> در فایروال سرور خارج باز است و گواهی SSL سرور خارج با نامی که موقع نصب به عنوان <code dir="ltr">--download-name</code> دادی یکی است.</p>
+        <p>مطمئن شو پورت Backhaul در فایروال سرور خارج باز است و گواهی SSL سرور خارج دقیقاً با نام <code dir="ltr">--download-name</code> مطابقت دارد.</p>
       </details>
       <details>
-        <summary>چطور سرویس‌ها را ریستارت یا لاگ‌ها را چک کنم؟</summary>
+        <summary>چطور سرویس‌ها و لاگ خطاها را چک کنم؟</summary>
         <p>
           وضعیت سریع: <code dir="ltr">sudo split-tunnel status</code><br />
           لاگ رله: <code dir="ltr">journalctl -u split-tunnel -n 50 --no-pager</code><br />
@@ -692,25 +842,167 @@ Select: _</div>
   </footer>
 
   <script>
-    function val(id) { return document.getElementById(id).value.trim() || '-'; }
+    const DEFAULTS = {
+      'p-iran-ip': 'YOUR_IRAN_IP',
+      'p-exit-ip': 'YOUR_EXIT_IP',
+      'p-ssh-user': 'root',
+      'p-up': 'up.example.org:443',
+      'p-down': 'down.example.org:443',
+      'p-tls': '',
+      'p-bh': '',
+      'p-panel-path': '/connect/shop',
+      'p-panel-port': '19101',
+      'p-up-cidr': '192.0.2.12/32',
+      'p-down-cidr': '198.51.100.18/32',
+      'p-priv-bh': '10.24.0.2:9443',
+      'p-ha-origin': '10.24.0.1:443'
+    };
+
+    const STORAGE_KEY = 'split_tunnel_cfg_v1';
+
+    function loadSaved() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        Object.keys(DEFAULTS).forEach(id => {
+          const el = document.getElementById(id);
+          if (el && typeof data[id] === 'string') el.value = data[id];
+        });
+      } catch {}
+    }
+
+    function saveCurrent() {
+      try {
+        const data = {};
+        Object.keys(DEFAULTS).forEach(id => {
+          const el = document.getElementById(id);
+          if (el) data[id] = el.value;
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch {}
+    }
+
+    function getVal(id) {
+      const el = document.getElementById(id);
+      const v = el ? el.value.trim() : '';
+      return v || DEFAULTS[id];
+    }
+
     function hostOnly(hp) {
       if (hp.startsWith('[')) { const i = hp.indexOf(']'); return i > 0 ? hp.slice(1, i) : hp; }
       const i = hp.lastIndexOf(':'); return i > 0 ? hp.slice(0, i) : hp;
     }
 
-    function refresh() {
-      const up = val('f-up');
-      const down = val('f-down');
-      const tls = val('f-tls') || hostOnly(down);
-      const bh = val('f-bh');
-      const upHost = hostOnly(up);
+    function portOnly(hp, fallback) {
+      const i = hp.lastIndexOf(':');
+      return (i > 0 && i < hp.length - 1) ? hp.slice(i + 1) : fallback;
+    }
 
+    function openPersonalizer() {
+      const body = document.getElementById('pers-body');
+      body.classList.remove('collapsed');
+      document.getElementById('personalize').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => document.getElementById('p-iran-ip').focus(), 350);
+    }
+
+    function togglePersonalizer() {
+      document.getElementById('pers-body').classList.toggle('collapsed');
+    }
+
+    function resetPersonalizer() {
+      Object.keys(DEFAULTS).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      localStorage.removeItem(STORAGE_KEY);
+      refresh();
+    }
+
+    function refresh() {
+      saveCurrent();
+
+      const iranIP = getVal('p-iran-ip');
+      const exitIP = getVal('p-exit-ip');
+      const sshUser = getVal('p-ssh-user');
+      const up = getVal('p-up');
+      const down = getVal('p-down');
+      const upHost = hostOnly(up);
+      const downHost = hostOnly(down);
+      const tls = document.getElementById('p-tls').value.trim() || downHost;
+      const bh = document.getElementById('p-bh').value.trim() || (downHost + ':9443');
+      const bhPort = portOnly(bh, '9443');
+
+      let panelPath = getVal('p-panel-path');
+      if (!panelPath.startsWith('/')) panelPath = '/' + panelPath;
+      const panelPort = getVal('p-panel-port');
+
+      const upCidr = getVal('p-up-cidr');
+      const downCidr = getVal('p-down-cidr');
+      const privBh = getVal('p-priv-bh');
+      const haOrigin = getVal('p-ha-origin');
+
+      // Highlight filled fields & compute personalized status
+      let customCount = 0;
+      Object.keys(DEFAULTS).forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const hasCustom = el.value.trim() !== '';
+        el.classList.toggle('filled', hasCustom);
+        if (hasCustom) customCount++;
+      });
+
+      const isPersonalized = customCount > 0;
+      const persStatus = document.getElementById('pers-status');
+      persStatus.className = 'status-chip ' + (isPersonalized ? 'live' : 'demo');
+      persStatus.textContent = isPersonalized
+        ? `✓ شخصی‌سازی‌شده (${customCount} مقدار فعال)`
+        : '● مقادیر نمونه فعال است';
+
+      document.querySelectorAll('.ready-tag').forEach(tag => {
+        tag.className = 'ready-tag status-chip ' + (isPersonalized ? 'live' : 'demo');
+        tag.textContent = isPersonalized ? '✓ آمادهٔ اجرا با اطلاعات شما' : 'مقادیر نمونه';
+      });
+
+      // SVG live labels
+      document.getElementById('svg-up').textContent = up;
+      document.getElementById('svg-down').textContent = down;
+      document.getElementById('svg-bh').textContent = `:${bhPort} (HTTP/2 + mTLS)`;
+
+      // Wizard inline answer pills
+      document.getElementById('ans-up').textContent = up;
+      document.getElementById('ans-down').textContent = down;
+      document.getElementById('ans-bh').textContent = bh;
+      document.getElementById('ans-bh-port').textContent = bhPort + '/tcp';
+      document.getElementById('ans-up-host').textContent = upHost;
+
+      // Step 2 scp
+      document.getElementById('cmd-scp').textContent =
+        `scp -r cp-deployment/upload ${sshUser}@${iranIP}:/root/upload`;
+
+      // Panel tab
+      document.getElementById('panel-desc').innerHTML =
+        `در پنل <strong>3x-ui</strong> یا <strong>NX</strong> یک اینباند جدید بساز با مشخصات دقیق: پروتکل <strong>VLESS</strong>، شبکه <strong>XHTTP</strong>، آدرس Listen برابر <code dir="ltr">127.0.0.1</code>، پورت <code dir="ltr">${panelPort}</code>، مسیر <code dir="ltr">${panelPath}</code>، حالت <code dir="ltr">auto</code> و <strong>TLS کاملاً خاموش</strong>.`;
+
+      document.getElementById('cmd-panel').textContent =
+`# فقط روی سرور خارج بزن:
+sudo split-tunnel panel add ${panelPath} 127.0.0.1:${panelPort}
+sudo systemctl restart split-tunnel
+
+# فقط روی سرور ایران بزن:
+sudo split-tunnel panel add ${panelPath} -
+sudo systemctl restart split-tunnel`;
+
+      document.getElementById('cmd-ssh-dash').textContent =
+        `ssh -N -L 19080:127.0.0.1:19080 ${sshUser}@${exitIP}`;
+
+      // Manual tab
       document.getElementById('cmd-certbot').textContent =
-`# روی سرور ایران:
+`# روی سرور ایران (${iranIP}):
 sudo apt update && sudo apt install -y certbot
 sudo certbot certonly --standalone -d ${upHost}
 
-# روی سرور خارج:
+# روی سرور خارج (${exitIP}):
 sudo apt update && sudo apt install -y certbot
 sudo certbot certonly --standalone -d ${tls}`;
 
@@ -730,24 +1022,35 @@ sudo bash install.sh install ./cp-deployment/exit \\
 sudo split-tunnel user link first-user`;
 
       document.getElementById('cmd-upload').textContent =
-`curl -fL -o install.sh https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh
-sudo bash install.sh install ./upload \\
+`# ابتدا از روی سرور خارج پوشه upload را بفرست به ایران:
+scp -r cp-deployment/upload ${sshUser}@${iranIP}:/root/upload
+
+# سپس روی سرور ایران اجرا کن:
+curl -fL -o install.sh https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh
+sudo bash install.sh install /root/upload \\
   /etc/letsencrypt/live/${upHost}/fullchain.pem \\
   /etc/letsencrypt/live/${upHost}/privkey.pem`;
 
+      // Edge tab
       document.getElementById('cmd-fronted').textContent =
 `bash install.sh init \\
   --upload ${up} \\
   --download ${down} \\
   --download-name ${tls} \\
-  --backhaul 10.24.0.2:9443 \\
-  --upload-front-cidrs 192.0.2.12/32 \\
-  --download-front-cidrs 198.51.100.18/32 \\
+  --backhaul ${privBh} \\
+  --upload-front-cidrs ${upCidr} \\
+  --download-front-cidrs ${downCidr} \\
   --out protected-pair`;
+
+      document.getElementById('cmd-haproxy').textContent =
+`split-tunnel front-config --listen 0.0.0.0:443 --origin ${haOrigin} > /etc/haproxy/haproxy.cfg
+haproxy -c -f /etc/haproxy/haproxy.cfg && systemctl restart haproxy`;
     }
 
-    ['f-up', 'f-down', 'f-tls', 'f-bh'].forEach(id => {
-      document.getElementById(id).addEventListener('input', refresh);
+    loadSaved();
+    Object.keys(DEFAULTS).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('input', refresh);
     });
     refresh();
 
