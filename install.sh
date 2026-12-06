@@ -6,6 +6,7 @@ VERSION="${SPLIT_TUNNEL_VERSION:-latest}"
 
 fail() { echo "Split Tunnel: $*" >&2; exit 1; }
 info() { echo -e "\033[1;36m[Split Tunnel]\033[0m $*"; }
+warn() { echo -e "\033[1;33m[Split Tunnel]\033[0m $*" >&2; }
 
 case "$(uname -s):$(uname -m)" in
   Linux:x86_64) arch=amd64 ;;
@@ -19,7 +20,8 @@ for tool in curl sha256sum tar awk; do
 done
 
 tmp=$(mktemp -d)
-trap 'rm -rf -- "$tmp"' EXIT
+cleanup_deploy=""
+trap 'rm -rf -- "$tmp"; [[ -z "$cleanup_deploy" ]] || rm -rf -- "$cleanup_deploy"' EXIT
 
 if [[ "$VERSION" == "latest" ]]; then
   base="https://github.com/$REPO/releases/latest/download"
@@ -37,35 +39,83 @@ tar -xzf "$tmp/$asset" -C "$tmp"
 bin="$tmp/split-tunnel"
 [[ -x "$bin" ]] || fail "Binary missing in archive."
 
+normalize_endpoint() {
+  local raw="${1//[[:space:]]/}"
+  local default_port="$2"
+  raw="${raw#https://}"
+  raw="${raw#http://}"
+  raw="${raw%%/*}"
+  if [[ -z "$raw" ]]; then
+    return 1
+  fi
+  if [[ "$raw" != *:* ]]; then
+    raw="$raw:$default_port"
+  fi
+  printf '%s' "$raw"
+}
+
+AUTO_RENEW_DOMAIN=""
+
 ensure_cert() {
   local domain="$1"
-  local cert="/etc/letsencrypt/live/$domain/fullchain.pem"
-  local key="/etc/letsencrypt/live/$domain/privkey.pem"
-  if [[ -s "$cert" && -s "$key" ]]; then
-    info "Found existing Let's Encrypt certificate for $domain"
-    CERT_PATH="$cert"
-    KEY_PATH="$key"
+  local le_cert="/etc/letsencrypt/live/$domain/fullchain.pem"
+  local le_key="/etc/letsencrypt/live/$domain/privkey.pem"
+  local st_dir="/etc/ssl/split-tunnel/$domain"
+  local st_cert="$st_dir/fullchain.pem"
+  local st_key="$st_dir/privkey.pem"
+
+  if [[ -s "$st_cert" && -s "$st_key" ]] && "$bin" cert check -cert "$st_cert" -days 7 >/dev/null 2>&1; then
+    info "Found valid Split Tunnel TLS certificate for $domain"
+    CERT_PATH="$st_cert"
+    KEY_PATH="$st_key"
+    AUTO_RENEW_DOMAIN="$domain"
     return 0
   fi
 
-  echo ""
-  echo "No Let's Encrypt certificate found at $cert."
-  echo "  [1] Issue TLS certificate automatically with Certbot (port 80 must be free & DNS pointed here)"
-  echo "  [2] Enter custom certificate file paths manually"
-  read -r -p "Choose [1/2]: " cert_choice </dev/tty
-  if [[ "$cert_choice" == "1" ]]; then
-    if ! command -v certbot >/dev/null 2>&1; then
-      info "Installing certbot..."
-      apt-get update -qq && apt-get install -y -qq certbot
-    fi
-    certbot certonly --standalone --non-interactive --agree-tos --register-unsafely-without-email -d "$domain" </dev/tty
-    [[ -s "$cert" && -s "$key" ]] || fail "Certbot failed to issue certificate for $domain"
-    CERT_PATH="$cert"
-    KEY_PATH="$key"
-  else
-    read -r -p "Fullchain PEM path: " CERT_PATH </dev/tty
-    read -r -p "Private key PEM path: " KEY_PATH </dev/tty
+  if [[ -s "$le_cert" && -s "$le_key" ]] && "$bin" cert check -cert "$le_cert" -days 7 >/dev/null 2>&1; then
+    info "Found existing Let's Encrypt certificate for $domain"
+    CERT_PATH="$le_cert"
+    KEY_PATH="$le_key"
+    return 0
   fi
+
+  while true; do
+    echo ""
+    echo "No valid TLS certificate found for $domain."
+    echo "  [1] Issue TLS certificate automatically (built-in Let's Encrypt HTTP-01, no apt/certbot needed)"
+    echo "  [2] Enter custom certificate file paths manually"
+    read -r -p "Choose [1/2]: " cert_choice </dev/tty
+    cert_choice="${cert_choice//[[:space:]]/}"
+    if [[ "$cert_choice" == "1" ]]; then
+      info "Issuing TLS certificate for $domain via built-in ACME HTTP-01 (port 80)..."
+      if "$bin" cert issue -domain "$domain" -out "$st_dir"; then
+        CERT_PATH="$st_cert"
+        KEY_PATH="$st_key"
+        AUTO_RENEW_DOMAIN="$domain"
+        return 0
+      fi
+      warn "Automatic certificate issuance failed. Make sure DNS A/AAAA for $domain points here and port 80 is free."
+      read -r -p "Press Enter to retry, or enter [2] for custom certificate paths (Ctrl+C to exit): " retry_choice </dev/tty
+      retry_choice="${retry_choice//[[:space:]]/}"
+      if [[ "$retry_choice" == "2" ]]; then
+        cert_choice="2"
+      else
+        continue
+      fi
+    fi
+    if [[ "$cert_choice" == "2" ]]; then
+      read -r -p "Fullchain PEM path: " CERT_PATH </dev/tty
+      read -r -p "Private key PEM path: " KEY_PATH </dev/tty
+      CERT_PATH="${CERT_PATH//[[:space:]]/}"
+      KEY_PATH="${KEY_PATH//[[:space:]]/}"
+      if [[ -s "$CERT_PATH" && -s "$KEY_PATH" ]]; then
+        return 0
+      fi
+      warn "Certificate files not found or empty: $CERT_PATH / $KEY_PATH"
+    else
+      echo "Please choose 1 or 2."
+    fi
+  done
 }
 
 do_install() {
@@ -94,7 +144,7 @@ do_install() {
   role=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["Role"])' "$node/node.json")
   [[ $role == exit || $role == upload ]] || fail "Invalid node role."
 
-  for target in /etc/split-tunnel /usr/local/bin/split-tunnel /usr/local/lib/split-tunnel /etc/systemd/system/split-tunnel{,-core}.service; do
+  for target in /etc/split-tunnel /usr/local/bin/split-tunnel /usr/local/lib/split-tunnel /etc/systemd/system/split-tunnel{,-core,-renew}.{service,timer}; do
     [[ ! -e $target && ! -L $target ]] || fail "Already present: $target."
   done
 
@@ -187,6 +237,26 @@ UNIT
     } > "$stage/split-tunnel-core.service"
   fi
 
+  if [[ -n "$AUTO_RENEW_DOMAIN" ]]; then
+    {
+      echo '[Unit]'
+      echo 'Description=Split Tunnel TLS auto-renewal'
+      echo '[Service]'
+      echo 'Type=oneshot'
+      echo "ExecStart=/bin/sh -c '/usr/local/bin/split-tunnel cert check -cert \"$cert\" -days 30 >/dev/null 2>&1 || (/usr/local/bin/split-tunnel cert renew -domain \"$AUTO_RENEW_DOMAIN\" && systemctl restart split-tunnel)'"
+    } > "$stage/split-tunnel-renew.service"
+    {
+      echo '[Unit]'
+      echo 'Description=Daily Split Tunnel TLS certificate renewal check'
+      echo '[Timer]'
+      echo 'OnCalendar=daily'
+      echo 'RandomizedDelaySec=1h'
+      echo 'Persistent=true'
+      echo '[Install]'
+      echo 'WantedBy=timers.target'
+    } > "$stage/split-tunnel-renew.timer"
+  fi
+
   if [[ -f "$stage/xray" ]]; then
     install -d -m 0755 /usr/local/lib/split-tunnel
     install -m 0755 "$stage/xray" "$xray"
@@ -200,11 +270,15 @@ UNIT
   fi
   install -m 0755 "$bin" /usr/local/bin/split-tunnel
   install -m 0644 "$stage"/*.service /etc/systemd/system/
+  if [[ -f "$stage/split-tunnel-renew.timer" ]]; then
+    install -m 0644 "$stage/split-tunnel-renew.timer" /etc/systemd/system/
+  fi
   rm -rf -- "$stage"
 
   systemctl daemon-reload
   if [[ $role == exit ]]; then systemctl enable --now split-tunnel-core; fi
   systemctl enable --now split-tunnel
+  if [[ -n "$AUTO_RENEW_DOMAIN" ]]; then systemctl enable --now split-tunnel-renew.timer; fi
   info "Split Tunnel ($role) is running! Management menu: sudo split-tunnel"
 }
 
@@ -217,22 +291,49 @@ run_wizard() {
   echo "  [1] Foreign Server (Exit Node) - Start here first"
   echo "  [2] Iran Server (Upload Node) - After copying upload/ folder"
   echo "=========================================="
-  read -r -p "Which server is this? [1/2]: " srv_choice </dev/tty
+
+  local srv_choice=""
+  while true; do
+    read -r -p "Which server is this? [1/2]: " srv_choice </dev/tty
+    srv_choice="${srv_choice//[[:space:]]/}"
+    if [[ "$srv_choice" == "1" || "$srv_choice" == "2" ]]; then
+      break
+    fi
+    echo "Please enter 1 (Foreign/Exit) or 2 (Iran/Upload)."
+  done
 
   if [[ "$srv_choice" == "1" ]]; then
-    local up_ep down_ep down_host bh_ep
-    read -r -p "Iran server domain:port (e.g. up.example.org:443): " up_ep </dev/tty
-    read -r -p "Foreign server domain:port (e.g. down.example.org:443): " down_ep </dev/tty
+    local raw_up raw_down raw_bh up_ep down_ep down_host bh_ep
+    while true; do
+      read -r -p "Iran server domain:port (e.g. up.example.org:443): " raw_up </dev/tty
+      if up_ep=$(normalize_endpoint "$raw_up" 443); then
+        break
+      fi
+      echo "Please enter your Iran server domain (e.g. up.example.org:443)."
+    done
+    while true; do
+      read -r -p "Foreign server domain:port (e.g. down.example.org:443): " raw_down </dev/tty
+      if down_ep=$(normalize_endpoint "$raw_down" 443); then
+        break
+      fi
+      echo "Please enter your Foreign server domain (e.g. down.example.org:443)."
+    done
     down_host="${down_ep%:*}"
-    read -r -p "Backhaul domain:port [Enter for $down_host:9443]: " bh_ep </dev/tty
-    [[ -n "$bh_ep" ]] || bh_ep="$down_host:9443"
+    read -r -p "Backhaul domain:port [Enter for $down_host:9443]: " raw_bh </dev/tty
+    if [[ -z "${raw_bh//[[:space:]]/}" ]]; then
+      bh_ep="$down_host:9443"
+    else
+      bh_ep=$(normalize_endpoint "$raw_bh" 9443)
+    fi
 
     local deploy_dir="./cp-deployment"
     [[ ! -e "$deploy_dir" ]] || deploy_dir="./cp-deployment-$(date +%Y%m%d%H%M%S)"
     "$bin" init --upload "$up_ep" --download "$down_ep" --download-name "$down_host" --backhaul "$bh_ep" --out "$deploy_dir"
+    cleanup_deploy="$deploy_dir"
 
     ensure_cert "$down_host"
     do_install "$deploy_dir/exit" "$CERT_PATH" "$KEY_PATH"
+    cleanup_deploy=""
 
     echo ""
     info "First user VLESS link:"
@@ -241,22 +342,29 @@ run_wizard() {
     info "NEXT STEP: Copy '$deploy_dir/upload' to your Iran server:"
     echo "  scp -r $deploy_dir/upload root@YOUR_IRAN_IP:/root/upload"
     echo "Then run this exact same installer on the Iran server and choose [2]!"
-  elif [[ "$srv_choice" == "2" ]]; then
+  else
     local up_dir="./upload"
-    if [[ ! -d "$up_dir" && -d "/root/upload" ]]; then
-      up_dir="/root/upload"
-    fi
-    read -r -p "Path to upload/ folder [$up_dir]: " input_dir </dev/tty
-    [[ -n "$input_dir" ]] && up_dir="$input_dir"
-    [[ -f "$up_dir/node.json" ]] || fail "node.json not found inside $up_dir"
+    for cand in "./upload" "/root/upload" "./cp-deployment/upload"; do
+      if [[ -f "$cand/node.json" ]]; then
+        up_dir="$cand"
+        break
+      fi
+    done
+    while true; do
+      read -r -p "Path to upload/ folder [$up_dir]: " input_dir </dev/tty
+      input_dir="${input_dir//[[:space:]]/}"
+      [[ -n "$input_dir" ]] && up_dir="$input_dir"
+      if [[ -f "$up_dir/node.json" ]]; then
+        break
+      fi
+      warn "node.json not found inside '$up_dir'. Copy upload/ from the Foreign server first."
+    done
 
     local up_host
     up_host=$(python3 -c 'import json,sys;u=json.load(open(sys.argv[1]))["Upload"];print(u.rsplit(":",1)[0])' "$up_dir/node.json")
     ensure_cert "$up_host"
     do_install "$up_dir" "$CERT_PATH" "$KEY_PATH"
     info "Iran upload relay is now connected to your Foreign exit server!"
-  else
-    fail "Choose 1 or 2."
   fi
 }
 
@@ -270,6 +378,10 @@ case "${1:-wizard}" in
   init)
     shift
     "$bin" init "$@" </dev/tty
+    ;;
+  cert)
+    shift
+    "$bin" cert "$@"
     ;;
   install)
     [[ $# == 4 ]] || fail "Usage: sudo bash install.sh install ROLE_FOLDER FULLCHAIN_PEM PRIVATE_KEY"

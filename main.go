@@ -114,6 +114,7 @@ func printHelp(out io.Writer) {
 
 Usage:
   split-tunnel init [--upload host:port --download host:port --download-name name --backhaul host:port --out DIR]
+  split-tunnel cert issue -domain example.org [-out DIR] [-http :80] | cert renew -domain example.org | cert check -cert FILE
   split-tunnel menu | capacity | status | serve | version
   split-tunnel panel add /connect/NAME TARGET (use - on upload)
   split-tunnel user list | user add NAME | user remove NAME | user link NAME | user json NAME
@@ -135,6 +136,8 @@ func run(ctx context.Context, args []string, in io.Reader, out io.Writer) error 
 	switch cmd {
 	case "init":
 		return runInit(rest, in, out)
+	case "cert":
+		return runCertCmd(ctx, rest, out)
 	case "serve":
 		return runServe(ctx, dir, out)
 	case "menu":

@@ -21,7 +21,7 @@ import (
 
 const (
 	copyBufferSize = 32 * 1024
-	versionString  = "1.0.0-oss"
+	versionString  = "1.1.0-oss"
 )
 
 type relayMetrics struct {

@@ -403,7 +403,7 @@
             <div class="pers-icon">🎛️</div>
             <div>
               <h3>شخصی‌سازی فوری تمام دستورات با اطلاعات سرورهای خودت</h3>
-              <p>هر جا بنویسی، تمام دستورات <code dir="ltr">scp</code>، <code dir="ltr">ssh</code>، <code dir="ltr">certbot</code>، نصب و پنل در لحظه آپدیت می‌شوند.</p>
+              <p>هر جا بنویسی، تمام دستورات <code dir="ltr">scp</code>، <code dir="ltr">ssh</code>، صدور SSL، نصب و پنل در لحظه آپدیت می‌شوند.</p>
             </div>
           </div>
           <div class="pers-actions">
@@ -609,7 +609,7 @@
           <li>برای دامنهٔ ایران بزن: <span id="ans-up" class="answer-pill">up.example.org:443</span></li>
           <li>برای دامنهٔ خارج بزن: <span id="ans-down" class="answer-pill">down.example.org:443</span></li>
           <li>برای Backhaul بزن: <span id="ans-bh" class="answer-pill">down.example.org:9443</span></li>
-          <li>اگر SSL نداری، عدد <span class="answer-pill">1</span> را بزن تا با Certbot بگیرد (پورت <code dir="ltr">80</code> آزاد باشد) و در فایروال پورت‌های <code dir="ltr">443/tcp</code> و <span id="ans-bh-port" class="answer-pill">9443/tcp</span> را باز کن.</li>
+          <li>اگر SSL نداری، عدد <span class="answer-pill">1</span> را بزن تا بدون <code dir="ltr">apt</code> و <code dir="ltr">certbot</code>، با صدور خودکار داخلی گواهی بگیرد (پورت <code dir="ltr">80</code> آزاد باشد) و در فایروال پورت‌های <code dir="ltr">443/tcp</code> و <span id="ans-bh-port" class="answer-pill">9443/tcp</span> را باز کن.</li>
         </ul>
       </div>
 
@@ -998,17 +998,16 @@ sudo systemctl restart split-tunnel`;
 
       // Manual tab
       document.getElementById('cmd-certbot').textContent =
-`# روی سرور ایران (${iranIP}):
-sudo apt update && sudo apt install -y certbot
-sudo certbot certonly --standalone -d ${upHost}
+`# روی سرور ایران (${iranIP}) — بدون نیاز به apt یا certbot:
+curl -fsSL https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh -o install.sh
+sudo bash install.sh cert issue -domain ${upHost}
 
-# روی سرور خارج (${exitIP}):
-sudo apt update && sudo apt install -y certbot
-sudo certbot certonly --standalone -d ${tls}`;
+# روی سرور خارج (${exitIP}) — بدون نیاز به apt یا certbot:
+curl -fsSL https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh -o install.sh
+sudo bash install.sh cert issue -domain ${tls}`;
 
       document.getElementById('cmd-exit').textContent =
-`curl -fL -o install.sh https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh
-bash install.sh init \\
+`bash install.sh init \\
   --upload ${up} \\
   --download ${down} \\
   --download-name ${tls} \\
@@ -1016,8 +1015,8 @@ bash install.sh init \\
   --out cp-deployment
 
 sudo bash install.sh install ./cp-deployment/exit \\
-  /etc/letsencrypt/live/${tls}/fullchain.pem \\
-  /etc/letsencrypt/live/${tls}/privkey.pem
+  /etc/ssl/split-tunnel/${tls}/fullchain.pem \\
+  /etc/ssl/split-tunnel/${tls}/privkey.pem
 
 sudo split-tunnel user link first-user`;
 
@@ -1026,10 +1025,9 @@ sudo split-tunnel user link first-user`;
 scp -r cp-deployment/upload ${sshUser}@${iranIP}:/root/upload
 
 # سپس روی سرور ایران اجرا کن:
-curl -fL -o install.sh https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh
 sudo bash install.sh install /root/upload \\
-  /etc/letsencrypt/live/${upHost}/fullchain.pem \\
-  /etc/letsencrypt/live/${upHost}/privkey.pem`;
+  /etc/ssl/split-tunnel/${upHost}/fullchain.pem \\
+  /etc/ssl/split-tunnel/${upHost}/privkey.pem`;
 
       // Edge tab
       document.getElementById('cmd-fronted').textContent =

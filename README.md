@@ -41,7 +41,7 @@ curl -fsSL https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh
 1. عدد **`1`** (Foreign Server) را بزن.
 2. دامنهٔ ایران (`up.domain.com:443`) و دامنهٔ خارج (`down.domain.com:443`) را وارد کن.
 3. برای پورت Backhaul فقط **Enter** بزن (پیش‌فرض `9443`).
-4. اگر هنوز SSL نگرفته‌ای، عدد **`1`** را بزن تا خودش با Certbot گواهی بگیرد (پورت `80` آزاد باشد).
+4. اگر هنوز SSL نگرفته‌ای، عدد **`1`** را بزن تا **خود باینری داخلی** گواهی Let's Encrypt بگیرد (بدون نیاز به `apt` یا `certbot`، فقط پورت `80` آزاد باشد و DNS متصل شده باشد).
 5. در پایان، لینک اتصال اولین کاربر (`vless://...`) را بهت می‌دهد!
 6. در فایروال سرور خارج پورت‌های **`443/tcp`** و **`9443/tcp`** را باز کن.
 
@@ -68,7 +68,7 @@ curl -fsSL https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh
 روی هر کدام از سرورها دستور `sudo split-tunnel` را بزنی این منو باز می‌شود:
 
 ```text
-SPLIT  /  TUNNEL    1.0.0-oss
+SPLIT  /  TUNNEL    1.1.0-oss
 
   -- SETUP ---------------------------------
   [1]  Create node pair        (ساخت دستی جفت تنظیمات)
