@@ -344,13 +344,21 @@ func clientStream(s *Settings, pathOverride string) (map[string]any, error) {
 
 // shareURI generates a vless:// share URI for the given user UUID and label.
 func shareURI(s *Settings, userID, label string) (string, error) {
+	return shareURIWithPath(s, userID, label, "")
+}
+
+func shareURIWithPath(s *Settings, userID, label, pathOverride string) (string, error) {
 	upHost, upPort, err := splitEndpoint(s.Upload)
 	if err != nil {
 		return "", err
 	}
-	stream, err := clientStream(s, "")
+	stream, err := clientStream(s, pathOverride)
 	if err != nil {
 		return "", err
+	}
+	p := s.Path
+	if strings.TrimSpace(pathOverride) != "" {
+		p = strings.TrimSpace(pathOverride)
 	}
 	xhttp := stream["xhttpSettings"].(map[string]any)
 	tlsMap := stream["tlsSettings"].(map[string]any)
@@ -365,10 +373,13 @@ func shareURI(s *Settings, userID, label string) (string, error) {
 	q.Set("fp", tlsMap["fingerprint"].(string))
 	q.Set("alpn", "h2,http/1.1")
 	q.Set("type", "xhttp")
-	q.Set("path", s.Path)
+	q.Set("path", p)
 	q.Set("mode", "stream-up")
 	q.Set("extra", string(extraBytes))
 
+	if strings.TrimSpace(label) == "" {
+		label = "panel"
+	}
 	hostPort := net.JoinHostPort(upHost, strconv.Itoa(upPort))
 	return fmt.Sprintf("vless://%s@%s?%s#%s", userID, hostPort, q.Encode(), url.QueryEscape("Split Tunnel - "+label)), nil
 }

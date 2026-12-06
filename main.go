@@ -116,7 +116,7 @@ Usage:
   split-tunnel init [--upload host:port --download host:port --download-name name --backhaul host:port --out DIR]
   split-tunnel cert issue -domain example.org [-out DIR] [-http :80] | cert renew -domain example.org | cert check -cert FILE
   split-tunnel menu | capacity | status | serve | version
-  split-tunnel panel add /connect/NAME TARGET (use - on upload)
+  split-tunnel panel add /connect/NAME TARGET (use - on upload) | panel link /connect/NAME UUID [LABEL]
   split-tunnel user list | user add NAME | user remove NAME | user link NAME | user json NAME
   split-tunnel front-config [-listen 0.0.0.0:443] -origin IP:PORT
   split-tunnel fixture [-listen addr] | bench -target https://host/sample [-parallel 4 -mib 16]

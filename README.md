@@ -68,7 +68,7 @@ curl -fsSL https://raw.githubusercontent.com/xemadx/split-tunnel/main/install.sh
 روی هر کدام از سرورها دستور `sudo split-tunnel` را بزنی این منو باز می‌شود:
 
 ```text
-SPLIT  /  TUNNEL    1.1.0-oss
+SPLIT  /  TUNNEL    1.1.1-oss
 
   -- SETUP ---------------------------------
   [1]  Create node pair        (ساخت دستی جفت تنظیمات)
@@ -100,8 +100,12 @@ sudo systemctl restart split-tunnel
 sudo split-tunnel panel add /connect/shop -
 sudo systemctl restart split-tunnel
 ```
-3. برای ساخت لینک کاربران پنل، از کامپیوتر خودت تونل SSH بزن و `http://127.0.0.1:19080` را باز کن:
+3. برای ساخت لینک کاربران پنل (`3x-ui` لینک صحیح Split Tunnel را نمی‌سازد، پس لینک را از اینجا بگیر):
 ```bash
+# مستقیم روی سرور خارج با UUID کاربر پنل:
+sudo split-tunnel panel link /connect/shop USER_UUID admin
+
+# یا از کامپیوتر خودت تونل SSH بزن و http://127.0.0.1:19080 را باز کن:
 ssh -N -L 19080:127.0.0.1:19080 root@YOUR_EXIT_IP
 ```
 

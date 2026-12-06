@@ -133,6 +133,14 @@ func TestSetupUsersAndPanel(t *testing.T) {
 	if err := runPanelRoute(upDir, []string{"add", "/connect/shop", "-"}, &buf); err != nil {
 		t.Fatalf("panel add upload failed: %v", err)
 	}
+	buf.Reset()
+	if err := runPanelRoute(exitDir, []string{"link", "/connect/shop", "e3ea1716-6ef8-439a-891f-a8a47bf7627c", "admin"}, &buf); err != nil {
+		t.Fatalf("panel link failed: %v", err)
+	}
+	panelLink := strings.TrimSpace(buf.String())
+	if !strings.HasPrefix(panelLink, "vless://e3ea1716-6ef8-439a-891f-a8a47bf7627c@") || !strings.Contains(panelLink, "%2Fconnect%2Fshop") {
+		t.Fatalf("unexpected panel link: %s", panelLink)
+	}
 }
 
 func TestFrontListenerAndEdgeConfig(t *testing.T) {
@@ -291,5 +299,50 @@ func TestFixtureHandler(t *testing.T) {
 	b, _ := io.ReadAll(resp.Body)
 	if resp.StatusCode != http.StatusOK || len(b) != 1024 {
 		t.Fatalf("unexpected fixture response: %d len=%d", resp.StatusCode, len(b))
+	}
+}
+
+func TestStreamingFlushWhileOpen(t *testing.T) {
+	release := make(chan struct{})
+	defer close(release)
+
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("chunk-1"))
+		if fl, ok := w.(http.Flusher); ok {
+			fl.Flush()
+		}
+		select {
+		case <-release:
+		case <-r.Context().Done():
+		}
+	}))
+	defer upstream.Close()
+
+	m := &relayMetrics{}
+	bp := newBufferPool()
+	fwd := forwardHandler(newRelayTransport(nil), "http", strings.TrimPrefix(upstream.URL, "http://"), false, bp, m)
+
+	edge := httptest.NewUnstartedServer(fwd)
+	edge.EnableHTTP2 = true
+	edge.StartTLS()
+	defer edge.Close()
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	req, _ := http.NewRequestWithContext(ctx, http.MethodGet, edge.URL+"/stream/1", nil)
+	resp, err := edge.Client().Do(req)
+	if err != nil {
+		t.Fatalf("GET stream failed: %v", err)
+	}
+	defer resp.Body.Close()
+
+	got := make([]byte, len("chunk-1"))
+	if _, err := io.ReadFull(resp.Body, got); err != nil {
+		t.Fatalf("expected immediate flushed chunk while stream open, got err=%v", err)
+	}
+	if string(got) != "chunk-1" {
+		t.Fatalf("unexpected chunk: %q", string(got))
 	}
 }

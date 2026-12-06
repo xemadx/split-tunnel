@@ -677,8 +677,8 @@
             </div>
           </div>
           <div class="step-card">
-            <div class="step-title"><span class="step-num">۳</span> باز کردن داشبورد فارسی و گرفتن لینک کاربر پنل</div>
-            <p style="margin:0;color:var(--muted);font-size:14px">از کامپیوتر خودت این دستور را بزن، بعد در مرورگر <code dir="ltr">http://127.0.0.1:19080</code> را باز کن و UUID کاربر پنل را وارد کن:</p>
+            <div class="step-title"><span class="step-num">۳</span> گرفتن لینک کاربر پنل (دستور فوری یا داشبورد وب)</div>
+            <p style="margin:0;color:var(--muted);font-size:14px">لینکِ داخل خود 3x-ui را کپی نکن! روی سرور خارج دستور اول را با UUID کاربر بزن، یا با دستور دوم از کامپیوترت <code dir="ltr">http://127.0.0.1:19080</code> را باز کن:</p>
             <div class="code-wrap">
               <button class="copy-btn" onclick="copyCode(this)">کپی</button>
               <pre id="cmd-ssh-dash"></pre>
@@ -994,7 +994,11 @@ sudo split-tunnel panel add ${panelPath} -
 sudo systemctl restart split-tunnel`;
 
       document.getElementById('cmd-ssh-dash').textContent =
-        `ssh -N -L 19080:127.0.0.1:19080 ${sshUser}@${exitIP}`;
+`# روش سریع مستقیم روی سرور خارج (UUID کاربر را جایگزین کن):
+sudo split-tunnel panel link ${panelPath} USER_UUID admin
+
+# یا باز کردن داشبورد گرافیکی روی کامپیوتر خودت:
+ssh -N -L 19080:127.0.0.1:19080 ${sshUser}@${exitIP}`;
 
       // Manual tab
       document.getElementById('cmd-certbot').textContent =

@@ -21,7 +21,7 @@ import (
 
 const (
 	copyBufferSize = 32 * 1024
-	versionString  = "1.1.0-oss"
+	versionString  = "1.1.1-oss"
 )
 
 type relayMetrics struct {
@@ -254,16 +254,46 @@ func forwardHandler(rt http.RoundTripper, scheme, upstreamHost string, forwardCl
 		buf := pool.Get()
 		defer pool.Put(buf)
 
-		var dst io.Writer = w
 		var src io.Reader = resp.Body
 		if !isUpload {
 			src = trackedBody{ReadCloser: resp.Body, counter: &m.downloadBodyBytes}
 		}
-		_, _ = io.CopyBuffer(dst, src, *buf)
-		if fl, ok := w.(http.Flusher); ok {
-			fl.Flush()
-		}
+		_, _ = flushCopy(w, src, *buf)
 	})
+}
+
+// flushCopy copies streaming response bytes and flushes each chunk immediately
+// so small XHTTP control/data frames never stall in HTTP/2 server buffers.
+func flushCopy(w http.ResponseWriter, src io.Reader, buf []byte) (int64, error) {
+	rc := http.NewResponseController(w)
+	fl, hasFlusher := w.(http.Flusher)
+	var total int64
+	for {
+		nr, er := src.Read(buf)
+		if nr > 0 {
+			nw, ew := w.Write(buf[:nr])
+			if nw > 0 {
+				total += int64(nw)
+			}
+			if rc != nil {
+				_ = rc.Flush()
+			} else if hasFlusher {
+				fl.Flush()
+			}
+			if ew != nil {
+				return total, ew
+			}
+			if nw != nr {
+				return total, io.ErrShortWrite
+			}
+		}
+		if er != nil {
+			if er == io.EOF {
+				return total, nil
+			}
+			return total, er
+		}
+	}
 }
 
 func routeInbounds(s *Settings, limits *liveLimits, defaultHandler http.Handler, extraHandlers map[string]http.Handler) http.Handler {
